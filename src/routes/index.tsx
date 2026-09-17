@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AnimatePresence, motion, useInView, useScroll, useSpring } from "motion/react";
 import Lenis from "lenis";
 import {
@@ -106,12 +106,16 @@ function useCounter(value: number, suffix = "") {
   return <span ref={ref}>{count}{suffix}</span>;
 }
 
-function Reveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <motion.div className={className} initial={{ opacity: 0, y: 42 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}>
       {children}
     </motion.div>
   );
+}
+
+function CounterStat({ value, suffix, label, className = "stat", icon: Icon }: { value: number; suffix: string; label: string; className?: string; icon?: typeof Award }) {
+  return <div className={className}>{Icon ? <Icon /> : null}<strong>{useCounter(value, suffix)}</strong><span>{label}</span></div>;
 }
 
 function BrandMark({ compact = false }: { compact?: boolean }) {
@@ -240,9 +244,7 @@ function Index() {
           </Reveal>
         </div>
         <div className="stats-grid">
-          {[[28, "+", "Years of practice"], [146, "", "Projects delivered"], [18, "M", "Sq. ft. developed"], [12, "", "Cities shaped"]].map(([value, suffix, label]) => (
-            <div className="stat" key={label as string}><strong>{useCounter(value as number, suffix as string)}</strong><span>{label}</span></div>
-          ))}
+          {[[28, "+", "Years of practice"], [146, "", "Projects delivered"], [18, "M", "Sq. ft. developed"], [12, "", "Cities shaped"]].map(([value, suffix, label]) => <CounterStat key={label as string} value={value as number} suffix={suffix as string} label={label as string} />)}
         </div>
       </section>
 
@@ -309,8 +311,8 @@ function Index() {
       </section>
 
       <section className="performance-section">
-        <div className="dust-field">{Array.from({ length: 16 }).map((_, i) => <i key={i} style={{ "--i": i } as React.CSSProperties} />)}</div>
-        {[ [ShieldCheck, 98, "%", "On-time delivery"], [Award, 24, "", "Design awards"], [HardHat, 5, "M", "Safe work hours"], [Check, 96, "%", "Client satisfaction"] ].map(([Icon, value, suffix, label]) => { const I = Icon as typeof Award; return <div className="performance-stat" key={label as string}><I /><strong>{useCounter(value as number, suffix as string)}</strong><span>{label as string}</span></div>; })}
+        <div className="dust-field">{Array.from({ length: 16 }).map((_, i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</div>
+        {[ [ShieldCheck, 98, "%", "On-time delivery"], [Award, 24, "", "Design awards"], [HardHat, 5, "M", "Safe work hours"], [Check, 96, "%", "Client satisfaction"] ].map(([Icon, value, suffix, label]) => <CounterStat className="performance-stat" key={label as string} icon={Icon as typeof Award} value={value as number} suffix={suffix as string} label={label as string} />)}
       </section>
 
       <section id="contact" className="contact-section">
