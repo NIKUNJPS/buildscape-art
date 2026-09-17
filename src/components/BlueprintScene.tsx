@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 import * as THREE from "three";
 
 const blocks: Array<[number, number, number, number, number, number]> = [
@@ -15,14 +15,6 @@ const blocks: Array<[number, number, number, number, number, number]> = [
 
 function Building() {
   const group = useRef<THREE.Group>(null);
-  const edges = useMemo(
-    () =>
-      blocks.map(([, , , w, h, d]) =>
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)),
-      ),
-    [],
-  );
-
   useFrame((state, rawDelta) => {
     if (!group.current) return;
     const delta = Math.min(rawDelta, 0.05);
@@ -41,7 +33,7 @@ function Building() {
 
   return (
     <group ref={group} rotation={[0.05, -0.45, 0]} position={[1.15, -0.8, 0]}>
-      {blocks.map(([x, y, z, w, h, d], index) => (
+      {blocks.map(([x, y, z, w, h, d]) => (
         <group key={`${x}-${y}`} position={[x, y, z]}>
           <mesh castShadow>
             <boxGeometry args={[w, h, d]} />
@@ -53,7 +45,8 @@ function Building() {
               opacity={0.72}
             />
           </mesh>
-          <lineSegments geometry={edges[index]}>
+          <lineSegments>
+            <edgesGeometry args={[new THREE.BoxGeometry(w, h, d)]} />
             <lineBasicMaterial color="#C48A5A" transparent opacity={0.8} />
           </lineSegments>
           {Array.from({ length: Math.max(2, Math.floor(h / 0.42)) }).map((_, floor) => (
