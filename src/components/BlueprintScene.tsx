@@ -26,6 +26,7 @@ function smoothStep(value: number) {
 
 function Building() {
   const building = useRef<THREE.Group>(null);
+  const crown = useRef<THREE.Group>(null);
   const floorGroups = useRef<Array<THREE.Group | null>>([]);
   const solidMaterials = useRef<Array<THREE.MeshPhysicalMaterial | null>>([]);
   const edgeMaterials = useRef<Array<THREE.LineBasicMaterial | null>>([]);
@@ -84,10 +85,22 @@ function Building() {
       const edge = edgeMaterials.current[index];
       if (edge) edge.opacity = 0.12 + visibility * 0.84;
     });
+
+    if (crown.current) {
+      const crownProgress = smoothStep(
+        (animationTime.current - FLOOR_COUNT * STEP_DELAY) / BUILD_DURATION,
+      );
+      const resetStart = totalBuildTime + HOLD_DURATION;
+      const crownReset = smoothStep((animationTime.current - resetStart) / 0.55);
+      const crownVisibility = crownProgress * (1 - crownReset);
+      crown.current.visible = crownVisibility > 0.006;
+      crown.current.scale.setScalar(Math.max(0.02, crownVisibility));
+      crown.current.rotation.y = (1 - crownProgress) * Math.PI;
+    }
   });
 
   return (
-    <group ref={building} rotation={[0.035, -0.48, 0]} position={[1.05, -0.25, 0]}>
+    <group ref={building} rotation={[0.035, -0.48, 0]} position={[3.15, -1.2, 0]}>
       <group position={[0, FOUNDATION_Y - 0.08, 0]}>
         <mesh castShadow>
           <boxGeometry args={[3.8, 0.18, 3.05]} />
@@ -144,7 +157,7 @@ function Building() {
         );
       })}
 
-      <group position={[0, FOUNDATION_Y + FLOOR_COUNT * FLOOR_HEIGHT + 0.22, 0]}>
+      <group ref={crown} position={[0, FOUNDATION_Y + FLOOR_COUNT * FLOOR_HEIGHT + 0.22, 0]} visible={false}>
         <mesh>
           <cylinderGeometry args={[0.12, 0.22, 0.72, 4]} />
           <meshPhysicalMaterial color="#C48A5A" metalness={0.72} roughness={0.22} />
@@ -158,7 +171,7 @@ function Building() {
 export function BlueprintScene() {
   return (
     <div className="absolute inset-0" aria-hidden="true">
-      <Canvas dpr={[1, 1.5]} camera={{ position: [1.5, 3.2, 10.5], fov: 42 }} gl={{ antialias: true, alpha: true }}>
+      <Canvas dpr={[1, 1.5]} camera={{ position: [0, 2.1, 13.5], fov: 42 }} gl={{ antialias: true, alpha: true }}>
         <ambientLight intensity={0.58} />
         <directionalLight position={[6, 8, 8]} intensity={2.2} color="#E7D6C1" />
         <pointLight position={[-4, 2, 3]} intensity={18} color="#C48A5A" distance={12} />
