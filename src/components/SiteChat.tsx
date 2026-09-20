@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Link } from "@tanstack/react-router";
 import { Bot, Building2, MessageCircle, Minus, Send, X } from "lucide-react";
 import {
   Conversation,
@@ -53,7 +54,23 @@ export function SiteChat() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-3 sm:bottom-7 sm:right-7">
+    <>
+      {/* Enquiry — bottom LEFT */}
+      <div className="fixed bottom-5 left-5 z-[70] sm:bottom-7 sm:left-7">
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Link to="/contact" className="floating-action whatsapp-pulse" aria-label="Send an enquiry">
+                <MessageCircle className="size-5" />
+              </Link>
+            </TooltipTrigger>
+            <TooltipContent side="right">Send us an enquiry</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+
+      {/* Advisory assistant — bottom RIGHT */}
+      <div className="fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-3 sm:bottom-7 sm:right-7">
       <AnimatePresence>
         {open && !minimized ? (
           <motion.aside
@@ -115,33 +132,18 @@ export function SiteChat() {
         ) : null}
       </AnimatePresence>
 
-      <div className="flex items-center gap-3">
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <a
-                href="#contact"
-                className="floating-action whatsapp-pulse"
-                aria-label="Send an enquiry"
-              >
-                <MessageCircle className="size-5" />
-              </a>
-            </TooltipTrigger>
-            <TooltipContent side="top">Send us an enquiry</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-        <Button
-          className="floating-action size-14 rounded-full"
-          size="icon"
-          onClick={() => {
-            setOpen(true);
-            setMinimized(false);
-          }}
-          aria-label="Open advisory assistant"
-        >
-          <Building2 className="size-5" />
-        </Button>
+      <Button
+        className="floating-action size-14 rounded-full"
+        size="icon"
+        onClick={() => {
+          setOpen(true);
+          setMinimized(false);
+        }}
+        aria-label="Open advisory assistant"
+      >
+        <Building2 className="size-5" />
+      </Button>
       </div>
-    </div>
+    </>
   );
 }
