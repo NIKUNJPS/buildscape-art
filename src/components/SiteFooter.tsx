@@ -1,0 +1,65 @@
+"use client";
+
+import { Link } from "@tanstack/react-router";
+import { ArrowUp, Facebook, Instagram, Linkedin } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { BrandMark } from "@/components/site-ui";
+import { navItems } from "@/lib/site-data";
+
+const socials: Array<[typeof Instagram, string]> = [
+  [Instagram, "Instagram"],
+  [Linkedin, "LinkedIn"],
+  [Facebook, "Facebook"],
+];
+
+export function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <div className="footer-top">
+        <div className="footer-brand">
+          <BrandMark />
+          <p className="footer-line">
+            Real Estate.
+            <br />
+            Strategic Thinking.
+            <br />
+            Informed Decisions.
+          </p>
+          <div className="footer-socials">
+            {socials.map(([Icon, label]) => (
+              <a href="#" key={label} aria-label={label} onClick={(e) => e.preventDefault()}>
+                <Icon />
+              </a>
+            ))}
+          </div>
+        </div>
+        <nav className="footer-nav" aria-label="Footer navigation">
+          <span>Explore</span>
+          {navItems.map((item) => (
+            <Link key={item.to} to={item.to} className="footer-nav-link" activeOptions={{ exact: item.to === "/" }} activeProps={{ className: "footer-nav-link footer-nav-link--active" }}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="footer-contact">
+          <span>Reach us</span>
+          <p>Hyderabad, Telangana, India</p>
+          <p>Strategic Wealth Advisory Firm</p>
+          <p className="footer-tagline-strong">With You Always, All Ways!</p>
+        </div>
+      </div>
+      <p className="footer-fine">
+        Property prices, availability, specifications and regulatory information may change. Buyers and investors should independently verify all relevant project, legal, financial and regulatory information before making a decision.
+      </p>
+      <div className="footer-bottom">
+        <span>© 2026 GAK Group. All rights reserved.</span>
+        <span>With You Always, All Ways!</span>
+        <Button asChild variant="ghost" size="icon">
+          <a href="#top" aria-label="Back to top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+            <ArrowUp />
+          </a>
+        </Button>
+      </div>
+    </footer>
+  );
+}

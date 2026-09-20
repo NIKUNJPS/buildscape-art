@@ -24,7 +24,7 @@ const starter: ChatMessage[] = [
   {
     id: 1,
     role: "assistant",
-    text: "Welcome to **Aureon Build**. Ask about our projects, request a quote, or check a construction milestone.",
+    text: "Welcome to **GAK Group** — Strategic Wealth Advisory in Hyderabad. Ask about apartments, villas, plots, or how our clarity-led approach works.",
   },
 ];
 
@@ -45,7 +45,7 @@ export function SiteChat() {
         {
           id: Date.now() + 1,
           role: "assistant",
-          text: "Thank you. Our project team can help with **residential, commercial, and mixed-use developments**. Share your location and approximate budget in the quote form, and we’ll shape the next step.",
+          text: "Thank you. We can help you explore **apartments, villas, plots and real-estate investment** in Hyderabad — including Kokapet and Bachupally. Share your requirement and preferred area in the enquiry form and we’ll shape the next step. *With You Always, All Ways!*",
         },
       ]);
       setThinking(false);
@@ -62,14 +62,14 @@ export function SiteChat() {
             exit={{ opacity: 0, y: 18, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 290, damping: 26 }}
             className="chat-panel flex h-[min(560px,72vh)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden"
-            aria-label="Aureon project assistant"
+            aria-label="GAK Group advisory assistant"
           >
             <header className="flex items-center gap-3 border-b border-border/70 px-4 py-3.5">
               <div className="grid size-10 place-items-center border border-primary/40 bg-primary/10 text-primary">
                 <Building2 className="size-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-display text-sm font-semibold text-foreground">Aureon Project Desk</p>
+                <p className="font-display text-sm font-semibold text-foreground">GAK Advisory Desk</p>
                 <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <span className="size-1.5 rounded-full bg-online shadow-[0_0_9px_var(--online)]" /> Online now
                 </p>
@@ -103,7 +103,7 @@ export function SiteChat() {
             </Conversation>
             <div className="border-t border-border/70 p-3">
               <PromptInput onSubmit={handleSubmit} className="chat-composer">
-                <PromptInputTextarea placeholder="Ask about a project…" className="min-h-[56px] text-sm" />
+                <PromptInputTextarea placeholder="Ask about a property…" className="min-h-[56px] text-sm" />
                 <PromptInputFooter className="justify-end pt-0">
                   <PromptInputSubmit disabled={thinking} aria-label="Send message">
                     <Send className="size-4" />
@@ -120,16 +120,14 @@ export function SiteChat() {
           <Tooltip>
             <TooltipTrigger asChild>
               <a
-                href="https://wa.me/919876543210?text=Hello%20Aureon%20Build"
-                target="_blank"
-                rel="noreferrer"
+                href="#contact"
                 className="floating-action whatsapp-pulse"
-                aria-label="Chat with us on WhatsApp"
+                aria-label="Send an enquiry"
               >
                 <MessageCircle className="size-5" />
               </a>
             </TooltipTrigger>
-            <TooltipContent side="top">Chat with us on WhatsApp</TooltipContent>
+            <TooltipContent side="top">Send us an enquiry</TooltipContent>
           </Tooltip>
         </TooltipProvider>
         <Button
@@ -139,7 +137,7 @@ export function SiteChat() {
             setOpen(true);
             setMinimized(false);
           }}
-          aria-label="Open project assistant"
+          aria-label="Open advisory assistant"
         >
           <Building2 className="size-5" />
         </Button>

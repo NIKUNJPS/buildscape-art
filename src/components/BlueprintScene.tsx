@@ -5,302 +5,530 @@ import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
-const FLOOR_HEIGHT = 0.34;
-const FLOOR_COUNT = 19;
-const FOUNDATION_Y = -1.05;
-const STEP_DELAY = 0.23;
-const BUILD_DURATION = 0.72;
-const HOLD_DURATION = 3.2;
+/* ------------------------------------------------------------------ *
+ * GAK Group — real-time construction simulation (optimised)
+ * Sequence per loop: the tower crane self-erects from the ground →
+ * foundations are laid → the crane lifts the skyscraper's floors into
+ * place one by one, with an apartment block and a villa rising beside
+ * it → facade glazing → crown. Home-only; render pauses off-screen.
+ * ------------------------------------------------------------------ */
 
-type ConstructionPhase = "FOUNDATION" | "STRUCTURE" | "FACADE" | "COMPLETE";
+const GROUND_Y = -1.9;
 
-function floorSize(index: number): [number, number] {
-  if (index < 7) return [3.15, 2.45];
-  if (index < 13) return [2.6, 2.15];
-  if (index < 17) return [2.05, 1.85];
-  return [1.52, 1.48];
+const C = {
+  ink: "#0E1729",
+  gold: "#E3B24C",
+  goldSoft: "#EFCB7C",
+  champagne: "#F2E6C6",
+  bronze: "#8A6A2E",
+  steel: "#2B3A5B",
+  steelLight: "#42588A",
+  concrete: "#818CA4",
+  concreteWarm: "#98A2B8",
+  slab: "#6A7488",
+  glass: "#16233D",
+  glassCool: "#2E4674",
+};
+
+// ---- master timeline (seconds) ----
+const CRANE_ERECT = 1.7;                 // crane grows from the ground
+const SKY = { start: 2.1, delay: 0.4, grow: 0.72, floors: 12, fh: 0.52, x: 0.4, z: -0.6 };
+const STRUCT_DUR = (SKY.floors - 1) * SKY.delay + SKY.grow; // ≈ 5.12
+const FOUND_AT = 1.3;                     // foundations after the crane is up
+const FACADE_START = SKY.start + STRUCT_DUR * 0.28;
+const CROWN_START = SKY.start + STRUCT_DUR + 0.1;
+const COMPLETE_AT = CROWN_START + 0.8;
+const CYCLE = 15;
+const RESET_START = CYCLE - 0.8;
+const RESET_DUR = 0.7;
+
+const CRANE = { x: -1.7, z: SKY.z, mastH: SKY.floors * SKY.fh + 1.75 };
+
+function smoothStep(v: number) {
+  const t = THREE.MathUtils.clamp(v, 0, 1);
+  return t * t * (3 - 2 * t);
+}
+function phaseTime(clock: THREE.Clock, reduced: boolean) {
+  return reduced ? COMPLETE_AT : clock.getElapsedTime() % CYCLE;
+}
+function resetVis(t: number) {
+  return 1 - smoothStep((t - RESET_START) / RESET_DUR);
+}
+// current top of the skyscraper structure in site-space (for crane tracking)
+function skyBuildTop(t: number) {
+  const hp = smoothStep((t - SKY.start) / STRUCT_DUR);
+  return GROUND_Y + 0.14 + hp * SKY.floors * SKY.fh;
 }
 
-function smoothStep(value: number) {
-  const clamped = THREE.MathUtils.clamp(value, 0, 1);
-  return clamped * clamped * (3 - 2 * clamped);
-}
+/* ------------------------------ Crane ------------------------------- */
 
-function Crane() {
+function TowerCrane({ reduced }: { reduced: boolean }) {
+  const root = useRef<THREE.Group>(null);
   const jib = useRef<THREE.Group>(null);
   const hook = useRef<THREE.Group>(null);
-
-  useFrame((state, rawDelta) => {
-    const delta = Math.min(rawDelta, 0.05);
-    if (jib.current) jib.current.rotation.y += delta * 0.065;
-    if (hook.current) {
-      hook.current.position.y = -1.25 - Math.sin(state.clock.elapsedTime * 0.72) * 0.42;
-      hook.current.rotation.y += delta * 0.45;
-    }
-  });
-
-  return (
-    <group position={[-2.65, FOUNDATION_Y, -0.7]}>
-      <mesh position={[0, 3.35, 0]} castShadow>
-        <boxGeometry args={[0.12, 6.7, 0.12]} />
-        <meshStandardMaterial color="#C48A5A" metalness={0.7} roughness={0.28} />
-      </mesh>
-      {Array.from({ length: 9 }).map((_, index) => (
-        <group key={index} position={[0, index * 0.72 + 0.3, 0]}>
-          <mesh rotation-z={Math.PI / 4}>
-            <boxGeometry args={[0.055, 0.78, 0.055]} />
-            <meshStandardMaterial color="#E7D6C1" metalness={0.65} roughness={0.3} />
-          </mesh>
-          <mesh rotation-z={-Math.PI / 4}>
-            <boxGeometry args={[0.055, 0.78, 0.055]} />
-            <meshStandardMaterial color="#6B4A3A" metalness={0.6} roughness={0.34} />
-          </mesh>
-        </group>
-      ))}
-      <group ref={jib} position={[0, 6.75, 0]} rotation-y={0.4}>
-        <mesh position={[1.15, 0, 0]} castShadow>
-          <boxGeometry args={[4.7, 0.1, 0.1]} />
-          <meshStandardMaterial color="#C48A5A" metalness={0.72} roughness={0.25} />
-        </mesh>
-        <mesh position={[-1.05, 0.15, 0]} rotation-z={-0.18}>
-          <boxGeometry args={[2.15, 0.07, 0.07]} />
-          <meshStandardMaterial color="#E7D6C1" metalness={0.7} roughness={0.28} />
-        </mesh>
-        <group ref={hook} position={[2.65, -1.25, 0]}>
-          <mesh position={[0, 0.62, 0]}>
-            <cylinderGeometry args={[0.012, 0.012, 1.3, 6]} />
-            <meshBasicMaterial color="#E7D6C1" />
-          </mesh>
-          <mesh rotation-z={Math.PI / 2}>
-            <torusGeometry args={[0.1, 0.025, 6, 12, Math.PI * 1.45]} />
-            <meshStandardMaterial color="#C48A5A" metalness={0.8} roughness={0.2} />
-          </mesh>
-          <mesh position={[0, -0.28, 0]} castShadow>
-            <boxGeometry args={[0.55, 0.08, 0.42]} />
-            <meshStandardMaterial color="#8B8278" roughness={0.78} />
-          </mesh>
-        </group>
-      </group>
-    </group>
-  );
-}
-
-function SiteAtmosphere() {
-  const dust = useRef<Array<THREE.Mesh | null>>([]);
+  const cable = useRef<THREE.Mesh>(null);
+  const load = useRef<THREE.Mesh>(null);
 
   useFrame((state) => {
-    dust.current.forEach((particle, index) => {
-      if (!particle) return;
-      const cycle = (state.clock.elapsedTime * (0.13 + index * 0.004) + index * 0.31) % 1;
-      particle.position.y = FOUNDATION_Y - 0.03 + cycle * 1.35;
-      particle.position.x = Math.sin(index * 2.6 + cycle * 4.5) * (1.5 + (index % 4) * 0.28);
-      particle.position.z = Math.cos(index * 1.7) * 1.45;
-      particle.scale.setScalar(0.45 + cycle * 1.4);
-      const material = particle.material as THREE.MeshBasicMaterial;
-      material.opacity = Math.sin(cycle * Math.PI) * 0.2;
-    });
+    const t = phaseTime(state.clock, reduced);
+    const vis = resetVis(t);
+
+    // self-erect: grow uniformly from the base, then hold, then collapse on reset
+    const erect = smoothStep(t / CRANE_ERECT);
+    if (root.current) root.current.scale.setScalar(Math.max(0.0001, erect * vis));
+    // jib unfolds slightly after the mast is up
+    if (jib.current) {
+      const j = smoothStep((t - CRANE_ERECT * 0.55) / 0.7);
+      jib.current.scale.setScalar(Math.max(0.0001, j));
+      jib.current.rotation.y = Math.sin(t * 0.4) * 0.1;
+    }
+
+    // hook tracks the working level and bobs as it places a floor
+    const building = t > SKY.start && t < COMPLETE_AT;
+    const top = skyBuildTop(t);
+    const placing = building ? Math.abs(Math.sin(t * 3.0)) * 0.32 : 0;
+    const targetSiteY = building ? top + 0.42 + placing : GROUND_Y + SKY.floors * SKY.fh + 0.5;
+    const localY = targetSiteY - (GROUND_Y + CRANE.mastH);
+    if (hook.current) hook.current.position.y = THREE.MathUtils.lerp(hook.current.position.y || localY, localY, 0.16);
+    if (cable.current) {
+      const len = Math.max(0.1, -(hook.current?.position.y ?? localY));
+      cable.current.scale.y = len;
+      cable.current.position.y = -len / 2;
+    }
+    if (load.current) (load.current.material as THREE.MeshStandardMaterial).opacity = building ? 1 : 0.2;
   });
 
+  const trolleyX = SKY.x - CRANE.x; // trolley sits directly above the skyscraper
+  const rungH = CRANE.mastH / 7;
   return (
-    <group>
-      {Array.from({ length: 18 }).map((_, index) => (
-        <mesh key={index} ref={(node) => { dust.current[index] = node; }}>
-          <sphereGeometry args={[0.035 + (index % 3) * 0.012, 6, 6]} />
-          <meshBasicMaterial color="#E7D6C1" transparent opacity={0} depthWrite={false} />
+    <group ref={root} position={[CRANE.x, GROUND_Y, CRANE.z]}>
+      {/* mast */}
+      <mesh position={[0, CRANE.mastH / 2, 0]}>
+        <boxGeometry args={[0.18, CRANE.mastH, 0.18]} />
+        <meshStandardMaterial color={C.gold} metalness={0.7} roughness={0.32} />
+      </mesh>
+      {Array.from({ length: 7 }).map((_, i) => (
+        <mesh key={i} position={[0, i * rungH + rungH / 2, 0]} rotation-z={Math.PI / 4}>
+          <boxGeometry args={[0.05, rungH + 0.14, 0.05]} />
+          <meshStandardMaterial color={C.champagne} metalness={0.55} roughness={0.38} />
         </mesh>
       ))}
-      {[-1.7, 1.7].map((x) => (
-        <group key={x} position={[x, FOUNDATION_Y + 0.22, 1.42]}>
-          <mesh position={[0, -0.16, 0]}>
-            <cylinderGeometry args={[0.055, 0.09, 0.32, 8]} />
-            <meshStandardMaterial color="#2B1D17" metalness={0.55} roughness={0.4} />
+      {/* base foot */}
+      <mesh position={[0, 0.12, 0]}>
+        <boxGeometry args={[0.7, 0.24, 0.7]} />
+        <meshStandardMaterial color={C.steel} metalness={0.5} roughness={0.5} />
+      </mesh>
+      {/* slewing jib assembly */}
+      <group ref={jib} position={[0, CRANE.mastH, 0]}>
+        <mesh position={[0, 0.2, 0]}>
+          <boxGeometry args={[0.34, 0.36, 0.34]} />
+          <meshStandardMaterial color={C.steelLight} metalness={0.65} roughness={0.32} />
+        </mesh>
+        {/* operating jib toward the skyscraper (+x) */}
+        <mesh position={[trolleyX / 2 + 0.4, 0, 0]}>
+          <boxGeometry args={[trolleyX + 1.5, 0.12, 0.12]} />
+          <meshStandardMaterial color={C.gold} metalness={0.74} roughness={0.28} />
+        </mesh>
+        {/* counter jib + weight */}
+        <mesh position={[-1.2, 0, 0]}>
+          <boxGeometry args={[2.2, 0.1, 0.1]} />
+          <meshStandardMaterial color={C.champagne} metalness={0.65} roughness={0.32} />
+        </mesh>
+        <mesh position={[-2.1, -0.24, 0]}>
+          <boxGeometry args={[0.5, 0.5, 0.5]} />
+          <meshStandardMaterial color={C.steel} metalness={0.45} roughness={0.5} />
+        </mesh>
+        {/* apex + tie bars */}
+        <mesh position={[0, 0.9, 0]}>
+          <cylinderGeometry args={[0.035, 0.035, 1.7, 6]} />
+          <meshStandardMaterial color={C.champagne} metalness={0.55} roughness={0.32} />
+        </mesh>
+        <mesh position={[trolleyX / 2, 0.55, 0]} rotation-z={-0.52}>
+          <boxGeometry args={[trolleyX + 0.5, 0.025, 0.025]} />
+          <meshBasicMaterial color={C.champagne} />
+        </mesh>
+        <mesh position={[-1.0, 0.6, 0]} rotation-z={0.72}>
+          <boxGeometry args={[2.0, 0.025, 0.025]} />
+          <meshBasicMaterial color={C.champagne} />
+        </mesh>
+        {/* operator cab */}
+        <mesh position={[0.55, -0.28, 0]}>
+          <boxGeometry args={[0.32, 0.3, 0.3]} />
+          <meshStandardMaterial color={C.glassCool} emissive={C.gold} emissiveIntensity={0.25} metalness={0.6} roughness={0.2} />
+        </mesh>
+        {/* trolley + hoist cable + load */}
+        <group position={[trolleyX, 0, 0]}>
+          <mesh ref={cable} position={[0, -1, 0]}>
+            <cylinderGeometry args={[0.016, 0.016, 1, 6]} />
+            <meshBasicMaterial color={C.champagne} />
           </mesh>
-          <pointLight color="#C48A5A" intensity={8} distance={4} decay={2} />
-          <mesh>
-            <sphereGeometry args={[0.055, 8, 8]} />
-            <meshBasicMaterial color="#E7D6C1" />
-          </mesh>
+          <group ref={hook} position={[0, -2, 0]}>
+            <mesh ref={load}>
+              <boxGeometry args={[0.9, 0.15, 0.72]} />
+              <meshStandardMaterial color={C.slab} metalness={0.1} roughness={0.85} transparent opacity={1} />
+            </mesh>
+          </group>
         </group>
-      ))}
+      </group>
+      {/* beacon */}
+      <mesh position={[0, CRANE.mastH + 0.3, 0]}>
+        <sphereGeometry args={[0.07, 8, 8]} />
+        <meshBasicMaterial color={C.gold} />
+      </mesh>
     </group>
   );
 }
 
-function Building({ onPhaseChange }: { onPhaseChange: (phase: ConstructionPhase) => void }) {
-  const building = useRef<THREE.Group>(null);
-  const foundation = useRef<THREE.Group>(null);
-  const core = useRef<THREE.Mesh>(null);
+/* --------------------------- Skyscraper ----------------------------- */
+
+function skySize(i: number): [number, number] {
+  const k = i / SKY.floors;
+  return [2.3 - k * 0.8, 1.95 - k * 0.68];
+}
+
+function Skyscraper({ reduced, onPhase }: { reduced: boolean; onPhase: (p: string) => void }) {
+  const foundation = useRef<THREE.Mesh>(null);
+  const floors = useRef<Array<THREE.Group | null>>([]);
+  const glass = useRef<Array<THREE.Mesh | null>>([]);
   const crown = useRef<THREE.Group>(null);
-  const floorGroups = useRef<Array<THREE.Group | null>>([]);
-  const facadeGroups = useRef<Array<THREE.Group | null>>([]);
-  const edgeMaterials = useRef<Array<THREE.LineBasicMaterial | null>>([]);
-  const animationTime = useRef(0);
-  const reducedMotion = useRef(false);
-  const currentPhase = useRef<ConstructionPhase>("FOUNDATION");
-  const totalBuildTime = (FLOOR_COUNT - 1) * STEP_DELAY + BUILD_DURATION;
-  const facadeStart = totalBuildTime * 0.34;
-  const crownStart = totalBuildTime + 0.15;
-  const completedAt = crownStart + BUILD_DURATION;
-  const cycleDuration = completedAt + HOLD_DURATION + 0.85;
+  const phaseRef = useRef("ERECTING");
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updatePreference = () => { reducedMotion.current = mediaQuery.matches; };
-    updatePreference();
-    mediaQuery.addEventListener("change", updatePreference);
-    return () => mediaQuery.removeEventListener("change", updatePreference);
-  }, []);
-
-  useFrame((state, rawDelta) => {
-    if (!building.current) return;
-    const delta = Math.min(rawDelta, 0.05);
-    building.current.rotation.y += delta * 0.085;
-    building.current.rotation.x = THREE.MathUtils.lerp(building.current.rotation.x, 0.035 + state.pointer.y * 0.05, 1 - Math.exp(-3 * delta));
-    building.current.position.x = THREE.MathUtils.lerp(building.current.position.x, 1.1 + state.pointer.x * 0.34, 1 - Math.exp(-3 * delta));
-
-    animationTime.current = reducedMotion.current ? completedAt : (animationTime.current + delta) % cycleDuration;
-    const time = animationTime.current;
-    const resetProgress = smoothStep((time - (completedAt + HOLD_DURATION)) / 0.55);
-    const sceneVisibility = 1 - resetProgress;
-    const foundationProgress = smoothStep(time / 0.85) * sceneVisibility;
+  useFrame((state) => {
+    const t = phaseTime(state.clock, reduced);
+    const vis = resetVis(t);
 
     if (foundation.current) {
-      foundation.current.visible = foundationProgress > 0.01;
-      foundation.current.scale.set(0.72 + foundationProgress * 0.28, Math.max(0.04, foundationProgress), 0.72 + foundationProgress * 0.28);
+      const p = smoothStep((t - FOUND_AT) / 0.7) * vis;
+      foundation.current.visible = p > 0.01;
+      foundation.current.scale.set(0.7 + p * 0.3, Math.max(0.05, p), 0.7 + p * 0.3);
     }
-    if (core.current) {
-      const coreProgress = smoothStep((time - 0.3) / Math.max(0.1, totalBuildTime * 0.78)) * sceneVisibility;
-      core.current.visible = coreProgress > 0.01;
-      core.current.scale.y = Math.max(0.01, coreProgress);
-      core.current.position.y = FOUNDATION_Y + (FLOOR_COUNT * FLOOR_HEIGHT * coreProgress) / 2;
-    }
-
-    floorGroups.current.forEach((floor, index) => {
+    floors.current.forEach((floor, i) => {
       if (!floor) return;
-      const targetY = FOUNDATION_Y + 0.18 + index * FLOOR_HEIGHT;
-      const progress = smoothStep((time - 0.52 - index * STEP_DELAY) / BUILD_DURATION) * sceneVisibility;
-      floor.visible = progress > 0.006;
-      floor.position.y = THREE.MathUtils.lerp(targetY - 0.6, targetY, progress);
-      floor.scale.set(0.84 + progress * 0.16, Math.max(0.035, progress), 0.84 + progress * 0.16);
-      floor.rotation.y = (1 - progress) * 0.1;
-      const edge = edgeMaterials.current[index];
-      if (edge) edge.opacity = 0.12 + progress * 0.52;
-
-      const facade = facadeGroups.current[index];
-      if (!facade) return;
-      const facadeProgress = smoothStep((time - facadeStart - index * STEP_DELAY * 0.72) / 0.62) * sceneVisibility;
-      facade.visible = facadeProgress > 0.01;
-      facade.position.y = (1 - facadeProgress) * 0.22;
-      facade.scale.y = Math.max(0.02, facadeProgress);
-      facade.children.forEach((child) => {
-        if (!(child instanceof THREE.Mesh)) return;
-        const material = child.material as THREE.MeshPhysicalMaterial;
-        material.opacity = facadeProgress * 0.84;
-      });
+      const targetY = GROUND_Y + 0.14 + i * SKY.fh;
+      const p = smoothStep((t - SKY.start - i * SKY.delay) / SKY.grow) * vis;
+      floor.visible = p > 0.006;
+      floor.position.y = THREE.MathUtils.lerp(targetY - 0.95, targetY, p);
+      floor.scale.set(0.82 + p * 0.18, Math.max(0.03, p), 0.82 + p * 0.18);
+      const g = glass.current[i];
+      if (g) {
+        const fp = smoothStep((t - FACADE_START - i * SKY.delay * 0.7) / 0.7) * vis;
+        g.visible = fp > 0.02;
+        (g.material as THREE.MeshPhysicalMaterial).opacity = fp * 0.9;
+      }
     });
-
     if (crown.current) {
-      const crownProgress = smoothStep((time - crownStart) / BUILD_DURATION) * sceneVisibility;
-      crown.current.visible = crownProgress > 0.006;
-      crown.current.scale.setScalar(Math.max(0.02, crownProgress));
-      crown.current.rotation.y = (1 - crownProgress) * Math.PI;
+      const p = smoothStep((t - CROWN_START) / 0.8) * vis;
+      crown.current.visible = p > 0.01;
+      crown.current.scale.setScalar(Math.max(0.02, p));
     }
 
-    const nextPhase: ConstructionPhase = time < 0.75 ? "FOUNDATION" : time < facadeStart ? "STRUCTURE" : time < completedAt ? "FACADE" : "COMPLETE";
-    if (nextPhase !== currentPhase.current) {
-      currentPhase.current = nextPhase;
-      onPhaseChange(nextPhase);
+    const next =
+      t < CRANE_ERECT ? "ERECTING CRANE"
+      : t < SKY.start ? "GROUNDWORK"
+      : t < FACADE_START ? "STRUCTURE"
+      : t < COMPLETE_AT ? "FACADE"
+      : "COMPLETE";
+    if (next !== phaseRef.current) {
+      phaseRef.current = next;
+      onPhase(next);
     }
   });
 
   return (
-    <group ref={building} rotation={[0.035, -0.48, 0]} position={[3.15, -1.2, 0]}>
-      <group ref={foundation} position={[0, FOUNDATION_Y - 0.08, 0]}>
-        <mesh castShadow receiveShadow>
-          <boxGeometry args={[3.8, 0.22, 3.05]} />
-          <meshStandardMaterial color="#8B8278" roughness={0.86} metalness={0.08} />
-        </mesh>
-        <lineSegments>
-          <edgesGeometry args={[new THREE.BoxGeometry(3.8, 0.22, 3.05)]} />
-          <lineBasicMaterial color="#C48A5A" transparent opacity={0.76} />
-        </lineSegments>
-      </group>
-
-      <mesh ref={core} position={[0, FOUNDATION_Y, 0]} visible={false} castShadow>
-        <boxGeometry args={[0.72, FLOOR_COUNT * FLOOR_HEIGHT, 0.66]} />
-        <meshStandardMaterial color="#6F6861" roughness={0.88} metalness={0.04} />
+    <group position={[SKY.x, 0, SKY.z]}>
+      <mesh ref={foundation} position={[0, GROUND_Y - 0.02, 0]}>
+        <boxGeometry args={[2.8, 0.22, 2.4]} />
+        <meshStandardMaterial color={C.slab} roughness={0.85} metalness={0.08} />
       </mesh>
-
-      {Array.from({ length: FLOOR_COUNT }).map((_, index) => {
-        const [width, depth] = floorSize(index);
-        const columnX = width / 2 - 0.11;
-        const columnZ = depth / 2 - 0.11;
-        const glassColor = index % 4 === 0 ? "#A98B73" : "#302C2A";
+      {Array.from({ length: SKY.floors }).map((_, i) => {
+        const [w, d] = skySize(i);
+        const lit = i % 3 === 0;
         return (
-          <group key={index} ref={(node) => { floorGroups.current[index] = node; }} position={[0, FOUNDATION_Y, 0]} visible={false}>
-            <mesh castShadow receiveShadow>
-              <boxGeometry args={[width, 0.09, depth]} />
-              <meshStandardMaterial color="#9A9187" roughness={0.82} metalness={0.06} />
+          <group key={i} ref={(n) => { floors.current[i] = n; }} position={[0, GROUND_Y, 0]} visible={false}>
+            <mesh>
+              <boxGeometry args={[w, 0.1, d]} />
+              <meshStandardMaterial color={C.concrete} roughness={0.8} metalness={0.06} />
             </mesh>
-            {([[-columnX, -columnZ], [columnX, -columnZ], [-columnX, columnZ], [columnX, columnZ]] as Array<[number, number]>).map(([x, z]) => (
-              <mesh key={`${x}-${z}`} position={[x, FLOOR_HEIGHT * 0.42, z]} castShadow>
-                <boxGeometry args={[0.1, FLOOR_HEIGHT * 0.92, 0.1]} />
-                <meshStandardMaterial color="#4D4945" metalness={0.72} roughness={0.3} />
-              </mesh>
-            ))}
-            <lineSegments>
-              <edgesGeometry args={[new THREE.BoxGeometry(width, 0.09, depth)]} />
-              <lineBasicMaterial ref={(node) => { edgeMaterials.current[index] = node; }} color="#E7D6C1" transparent opacity={0.12} />
-            </lineSegments>
-            <group ref={(node) => { facadeGroups.current[index] = node; }} visible={false}>
-              <mesh position={[0, FLOOR_HEIGHT * 0.42, depth / 2 + 0.008]}>
-                <boxGeometry args={[width * 0.93, FLOOR_HEIGHT * 0.72, 0.025]} />
-                <meshPhysicalMaterial color={glassColor} emissive={index % 5 === 0 ? "#C48A5A" : "#2B1D17"} emissiveIntensity={index % 5 === 0 ? 0.28 : 0.05} metalness={0.68} roughness={0.12} clearcoat={0.72} transparent opacity={0} />
-              </mesh>
-              <mesh position={[0, FLOOR_HEIGHT * 0.42, -depth / 2 - 0.008]}>
-                <boxGeometry args={[width * 0.93, FLOOR_HEIGHT * 0.72, 0.025]} />
-                <meshPhysicalMaterial color="#302C2A" metalness={0.68} roughness={0.12} clearcoat={0.72} transparent opacity={0} />
-              </mesh>
-              <mesh position={[width / 2 + 0.008, FLOOR_HEIGHT * 0.42, 0]}>
-                <boxGeometry args={[0.025, FLOOR_HEIGHT * 0.72, depth * 0.91]} />
-                <meshPhysicalMaterial color="#403733" metalness={0.66} roughness={0.14} clearcoat={0.65} transparent opacity={0} />
-              </mesh>
-            </group>
+            <mesh ref={(n) => { glass.current[i] = n; }} position={[0, SKY.fh * 0.45, 0]} visible={false}>
+              <boxGeometry args={[w * 0.9, SKY.fh * 0.88, d * 0.9]} />
+              <meshPhysicalMaterial
+                color={lit ? C.glassCool : C.glass}
+                emissive={lit ? C.gold : C.glassCool}
+                emissiveIntensity={lit ? 0.4 : 0.08}
+                metalness={0.6}
+                roughness={0.16}
+                clearcoat={0.7}
+                transparent
+                opacity={0}
+              />
+            </mesh>
           </group>
         );
       })}
-
-      <group ref={crown} position={[0, FOUNDATION_Y + FLOOR_COUNT * FLOOR_HEIGHT + 0.22, 0]} visible={false}>
-        <mesh castShadow>
-          <cylinderGeometry args={[0.1, 0.2, 0.78, 6]} />
-          <meshPhysicalMaterial color="#C48A5A" emissive="#C48A5A" emissiveIntensity={0.3} metalness={0.82} roughness={0.18} />
+      <group ref={crown} position={[0, GROUND_Y + 0.14 + SKY.floors * SKY.fh, 0]} visible={false}>
+        <mesh position={[0, 0.1, 0]}>
+          <boxGeometry args={[1.4, 0.26, 1.15]} />
+          <meshStandardMaterial color={C.steelLight} metalness={0.65} roughness={0.32} />
         </mesh>
-        <pointLight color="#C48A5A" intensity={5} distance={3} />
+        <mesh position={[0, 0.75, 0]}>
+          <cylinderGeometry args={[0.05, 0.16, 1.1, 6]} />
+          <meshStandardMaterial color={C.gold} emissive={C.gold} emissiveIntensity={0.45} metalness={0.8} roughness={0.2} />
+        </mesh>
+        <mesh position={[0, 1.4, 0]}>
+          <sphereGeometry args={[0.08, 10, 10]} />
+          <meshBasicMaterial color={C.goldSoft} />
+        </mesh>
       </group>
-      <Crane />
-      <SiteAtmosphere />
-      <gridHelper args={[18, 24, "#C48A5A", "#6B4A3A"]} position={[0, FOUNDATION_Y - 0.18, 0]} />
-      <ContactShadows position={[0, FOUNDATION_Y - 0.19, 0]} opacity={0.45} scale={11} blur={2.4} far={8} color="#2B1D17" />
+    </group>
+  );
+}
+
+/* ------------------------- Apartment block -------------------------- */
+
+const APT = { start: 2.4, delay: 0.4, grow: 0.7, floors: 6, fh: 0.55, x: 3.35, z: 0.5 };
+
+function ApartmentBlock({ reduced }: { reduced: boolean }) {
+  const foundation = useRef<THREE.Mesh>(null);
+  const floors = useRef<Array<THREE.Group | null>>([]);
+  const roof = useRef<THREE.Group>(null);
+  const completeAt = APT.start + (APT.floors - 1) * APT.delay + APT.grow + 0.7;
+
+  useFrame((state) => {
+    const t = phaseTime(state.clock, reduced);
+    const vis = resetVis(t);
+    if (foundation.current) {
+      const p = smoothStep((t - FOUND_AT - 0.2) / 0.7) * vis;
+      foundation.current.visible = p > 0.01;
+      foundation.current.scale.set(0.7 + p * 0.3, Math.max(0.05, p), 0.7 + p * 0.3);
+    }
+    floors.current.forEach((floor, i) => {
+      if (!floor) return;
+      const targetY = GROUND_Y + 0.12 + i * APT.fh;
+      const p = smoothStep((t - APT.start - i * APT.delay) / APT.grow) * vis;
+      floor.visible = p > 0.006;
+      floor.position.y = THREE.MathUtils.lerp(targetY - 0.7, targetY, p);
+      floor.scale.set(0.85 + p * 0.15, Math.max(0.03, p), 0.85 + p * 0.15);
+    });
+    if (roof.current) {
+      const p = smoothStep((t - completeAt + 0.4) / 0.6) * vis;
+      roof.current.visible = p > 0.01;
+      roof.current.scale.setScalar(Math.max(0.02, p));
+    }
+  });
+
+  const w = 2.4;
+  const d = 1.9;
+  return (
+    <group position={[APT.x, 0, APT.z]} rotation-y={-0.35}>
+      <mesh ref={foundation} position={[0, GROUND_Y + 0.04, 0]}>
+        <boxGeometry args={[w + 0.4, 0.16, d + 0.4]} />
+        <meshStandardMaterial color={C.slab} roughness={0.85} />
+      </mesh>
+      {Array.from({ length: APT.floors }).map((_, i) => {
+        const lit = i % 2 === 0;
+        return (
+          <group key={i} ref={(n) => { floors.current[i] = n; }} position={[0, GROUND_Y, 0]} visible={false}>
+            <mesh>
+              <boxGeometry args={[w, APT.fh * 0.9, d]} />
+              <meshStandardMaterial color={C.concreteWarm} roughness={0.66} metalness={0.05} />
+            </mesh>
+            <mesh position={[0, 0, d / 2 + 0.01]}>
+              <boxGeometry args={[w * 0.82, APT.fh * 0.5, 0.05]} />
+              <meshPhysicalMaterial color={C.glassCool} emissive={C.gold} emissiveIntensity={lit ? 0.34 : 0.1} metalness={0.6} roughness={0.16} clearcoat={0.6} />
+            </mesh>
+            <mesh position={[0, -APT.fh * 0.38, d / 2 + 0.12]}>
+              <boxGeometry args={[w * 0.9, 0.05, 0.22]} />
+              <meshStandardMaterial color={C.champagne} metalness={0.3} roughness={0.5} />
+            </mesh>
+          </group>
+        );
+      })}
+      <group ref={roof} position={[0, GROUND_Y + 0.12 + APT.floors * APT.fh, 0]} visible={false}>
+        <mesh>
+          <boxGeometry args={[w * 0.5, 0.4, d * 0.5]} />
+          <meshStandardMaterial color={C.steel} metalness={0.45} roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 0.32, 0]}>
+          <sphereGeometry args={[0.05, 8, 8]} />
+          <meshBasicMaterial color={C.gold} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+/* ------------------------------ Villa ------------------------------- */
+
+const VILLA = { start: 2.2, x: -3.25, z: 1.7 };
+
+function Villa({ reduced }: { reduced: boolean }) {
+  const base = useRef<THREE.Mesh>(null);
+  const g0 = useRef<THREE.Group>(null);
+  const g1 = useRef<THREE.Group>(null);
+  const roof = useRef<THREE.Group>(null);
+
+  useFrame((state) => {
+    const t = phaseTime(state.clock, reduced);
+    const vis = resetVis(t);
+    if (base.current) {
+      const p = smoothStep((t - FOUND_AT - 0.1) / 0.6) * vis;
+      base.current.visible = p > 0.01;
+      base.current.scale.set(0.7 + p * 0.3, Math.max(0.06, p), 0.7 + p * 0.3);
+    }
+    if (g0.current) {
+      const p = smoothStep((t - VILLA.start) / 0.65) * vis;
+      g0.current.visible = p > 0.01;
+      g0.current.scale.y = Math.max(0.02, p);
+    }
+    if (g1.current) {
+      const p = smoothStep((t - VILLA.start - 0.75) / 0.65) * vis;
+      g1.current.visible = p > 0.01;
+      g1.current.scale.y = Math.max(0.02, p);
+    }
+    if (roof.current) {
+      const p = smoothStep((t - VILLA.start - 1.55) / 0.6) * vis;
+      roof.current.visible = p > 0.01;
+      roof.current.scale.setScalar(Math.max(0.02, p));
+    }
+  });
+
+  const wallH = 0.85;
+  return (
+    <group position={[VILLA.x, GROUND_Y, VILLA.z]} rotation-y={0.5}>
+      <mesh ref={base} position={[0, 0.03, 0]}>
+        <boxGeometry args={[3.2, 0.16, 2.5]} />
+        <meshStandardMaterial color={C.slab} roughness={0.85} />
+      </mesh>
+      <group ref={g0} position={[0, 0.11, 0]} visible={false}>
+        <mesh position={[0, wallH / 2, 0]}>
+          <boxGeometry args={[2.8, wallH, 2.1]} />
+          <meshStandardMaterial color={C.concreteWarm} roughness={0.68} metalness={0.05} />
+        </mesh>
+        {[-0.8, 0.8].map((x) => (
+          <mesh key={x} position={[x, wallH * 0.5, 1.06]}>
+            <boxGeometry args={[0.62, 0.5, 0.05]} />
+            <meshPhysicalMaterial color={C.glassCool} emissive={C.gold} emissiveIntensity={0.4} metalness={0.6} roughness={0.15} clearcoat={0.6} />
+          </mesh>
+        ))}
+        <mesh position={[0, wallH * 0.34, 1.06]}>
+          <boxGeometry args={[0.5, wallH * 0.62, 0.06]} />
+          <meshStandardMaterial color={C.bronze} metalness={0.4} roughness={0.5} />
+        </mesh>
+      </group>
+      <group ref={g1} position={[0, 0.11 + wallH, 0]} visible={false}>
+        <mesh position={[0, wallH / 2, 0]}>
+          <boxGeometry args={[2.5, wallH, 1.9]} />
+          <meshStandardMaterial color={C.concrete} roughness={0.7} metalness={0.05} />
+        </mesh>
+        <mesh position={[0, wallH * 0.5, 0.98]}>
+          <boxGeometry args={[1.5, 0.5, 0.05]} />
+          <meshPhysicalMaterial color={C.glassCool} emissive={C.gold} emissiveIntensity={0.34} metalness={0.6} roughness={0.15} clearcoat={0.6} />
+        </mesh>
+      </group>
+      <group ref={roof} position={[0, 0.11 + wallH * 2, 0]} visible={false}>
+        <mesh position={[0, 0.45, 0]} rotation-y={Math.PI / 4}>
+          <coneGeometry args={[2.05, 0.95, 4]} />
+          <meshStandardMaterial color={C.bronze} metalness={0.3} roughness={0.55} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+/* --------------------------- Atmosphere ----------------------------- */
+
+function SiteAtmosphere({ reduced }: { reduced: boolean }) {
+  const dust = useRef<Array<THREE.Mesh | null>>([]);
+  useFrame((state) => {
+    if (reduced) return;
+    const e = state.clock.getElapsedTime();
+    dust.current.forEach((p, i) => {
+      if (!p) return;
+      const cycle = (e * (0.11 + i * 0.005) + i * 0.3) % 1;
+      p.position.y = GROUND_Y + cycle * 3.2;
+      p.position.x = Math.sin(i * 2.3 + cycle * 3.6) * (2.8 + (i % 4) * 0.6);
+      p.position.z = Math.cos(i * 1.5) * 1.6;
+      p.scale.setScalar(0.4 + cycle * 1.3);
+      (p.material as THREE.MeshBasicMaterial).opacity = Math.sin(cycle * Math.PI) * 0.14;
+    });
+  });
+  return (
+    <group>
+      {Array.from({ length: 10 }).map((_, i) => (
+        <mesh key={i} ref={(n) => { dust.current[i] = n; }}>
+          <sphereGeometry args={[0.035, 6, 6]} />
+          <meshBasicMaterial color={C.champagne} transparent opacity={0} depthWrite={false} />
+        </mesh>
+      ))}
+      {[[-2.4, 2.0], [2.6, 1.8]].map(([x, z], i) => (
+        <mesh key={i} position={[x, GROUND_Y + 0.35, z]}>
+          <sphereGeometry args={[0.07, 8, 8]} />
+          <meshBasicMaterial color={C.goldSoft} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/* ------------------------------ Site -------------------------------- */
+
+function Site({ onPhase, reduced }: { onPhase: (p: string) => void; reduced: boolean }) {
+  const group = useRef<THREE.Group>(null);
+  useFrame((state, rawDelta) => {
+    if (!group.current) return;
+    const delta = Math.min(rawDelta, 0.05);
+    group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, -0.34 + state.pointer.x * 0.1, 1 - Math.exp(-3 * delta));
+    group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, 0.06 + state.pointer.y * 0.03, 1 - Math.exp(-3 * delta));
+  });
+
+  return (
+    <group ref={group} position={[0.15, -0.15, 0]} rotation={[0.06, -0.34, 0]} scale={0.72}>
+      <Skyscraper reduced={reduced} onPhase={onPhase} />
+      <ApartmentBlock reduced={reduced} />
+      <Villa reduced={reduced} />
+      <TowerCrane reduced={reduced} />
+      <SiteAtmosphere reduced={reduced} />
+      <gridHelper args={[24, 26, C.gold, C.steel]} position={[0, GROUND_Y - 0.02, 0]} />
+      <ContactShadows position={[0, GROUND_Y - 0.03, 0]} opacity={0.55} scale={16} blur={2.6} far={9} resolution={256} color="#050912" />
     </group>
   );
 }
 
 export function BlueprintScene() {
-  const [phase, setPhase] = useState<ConstructionPhase>("FOUNDATION");
+  const [phase, setPhase] = useState("ERECTING CRANE");
+  const [active, setActive] = useState(true);
+  const [reduced, setReduced] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const el = wrap.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    const onVis = () => setActive(!document.hidden && el.getBoundingClientRect().bottom > 0);
+    document.addEventListener("visibilitychange", onVis);
+    return () => { io.disconnect(); document.removeEventListener("visibilitychange", onVis); };
+  }, []);
 
   return (
-    <div className="construction-scene absolute inset-0" aria-hidden="true">
-      <Canvas shadows dpr={[1, 1.45]} camera={{ position: [0, 2.15, 13.5], fov: 42 }} gl={{ antialias: true, alpha: true }}>
-        <fog attach="fog" args={["#2B1D17", 14, 25]} />
-        <hemisphereLight args={["#E7D6C1", "#2B1D17", 1.05]} />
-        <directionalLight position={[6, 9, 8]} intensity={2.75} color="#FAF6F0" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-left={-7} shadow-camera-right={7} shadow-camera-top={9} shadow-camera-bottom={-3} />
-        <pointLight position={[-4, 2, 3]} intensity={15} color="#C48A5A" distance={12} />
+    <div className="construction-scene" ref={wrap} aria-hidden="true">
+      <Canvas
+        frameloop={active ? "always" : "never"}
+        dpr={[1, 1.3]}
+        camera={{ position: [0.35, 2.35, 13.8], fov: 44 }}
+        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        performance={{ min: 0.5 }}
+      >
+        <fog attach="fog" args={[C.ink, 17, 32]} />
+        <hemisphereLight args={[C.champagne, C.ink, 1.05]} />
+        <directionalLight position={[6, 10, 7]} intensity={2.6} color="#FBF6EA" />
+        <pointLight position={[-5, 3, 4]} intensity={14} color={C.gold} distance={16} />
         <Environment>
-          <Lightformer intensity={2.4} color="#FAF6F0" position={[0, 6, 3]} scale={[10, 3, 1]} />
-          <Lightformer intensity={2.8} color="#C48A5A" position={[-5, 1, 0]} rotation-y={Math.PI / 2} scale={[8, 1, 1]} />
-          <Lightformer intensity={1.2} color="#6B4A3A" position={[5, 2, -2]} rotation-y={-Math.PI / 2} scale={[6, 3, 1]} />
+          <Lightformer intensity={2.4} color="#FBF6EA" position={[0, 7, 4]} scale={[11, 4, 1]} />
+          <Lightformer intensity={2.8} color={C.gold} position={[-6, 2, 0]} rotation-y={Math.PI / 2} scale={[9, 2, 1]} />
         </Environment>
-        <Building onPhaseChange={setPhase} />
+        <Site onPhase={setPhase} reduced={reduced} />
       </Canvas>
       <div className="construction-status">
         <span>Live build sequence</span>
