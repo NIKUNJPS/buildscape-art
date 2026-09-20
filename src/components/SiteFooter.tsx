@@ -3,8 +3,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUp, Facebook, Instagram, Linkedin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BrandMark } from "@/components/site-ui";
 import { navItems } from "@/lib/site-data";
+import { brand } from "@/lib/gak-images";
 
 const socials: Array<[typeof Instagram, string]> = [
   [Instagram, "Instagram"],
@@ -17,7 +17,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-top">
         <div className="footer-brand">
-          <BrandMark />
+          <img src={brand.gakLogo} alt="GAK Group" className="footer-logo" width={300} height={300} loading="lazy" />
           <p className="footer-line">
             Real Estate.
             <br />

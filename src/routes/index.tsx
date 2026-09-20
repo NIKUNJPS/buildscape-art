@@ -4,17 +4,17 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, MoveRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CounterStat, Reveal } from "@/components/site-ui";
-import { aboutStats, focusAreas } from "@/lib/site-data";
+import { aboutStats, investBenefits, projects, whoWeAre } from "@/lib/site-data";
+import { brand, partnerLogos } from "@/lib/gak-images";
 import heroTower from "@/assets/hero-tower.jpg";
 
 const BlueprintScene = lazy(() => import("@/components/BlueprintScene").then((m) => ({ default: m.BlueprintScene })));
 
 export const Route = createFileRoute("/")({
-  ssr: false,
   head: () => ({
     meta: [
-      { title: "GAK Group — Strategic Wealth Advisory & Real Estate, Hyderabad" },
-      { name: "description", content: "GAK Group is a Hyderabad-based real-estate organization positioned as a Strategic Wealth Advisory Firm — clarity-led guidance for buyers and investors. With You Always, All Ways!" },
+      { title: "GAK Group — Strategic Real Estate Investment, Hyderabad" },
+      { name: "description", content: "GAK Group is a trusted wealth advisory firm specializing in strategic real estate investments in Hyderabad — residential, commercial, investment advisory and risk assessment." },
     ],
   }),
   component: Home,
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/")({
 
 const brandStatements = [
   "With You Always, All Ways.",
-  "Understand. Explore. Evaluate. Decide.",
+  "Your Shortcut to Smart Real Estate Investment.",
   "Real Estate. Strategic Thinking. Informed Decisions.",
 ];
 
@@ -41,6 +41,7 @@ function useIsDesktop() {
 function Home() {
   const [statement, setStatement] = useState(0);
   const desktop = useIsDesktop();
+  const featured = projects.slice(0, 4);
 
   useEffect(() => {
     const interval = window.setInterval(() => setStatement((v) => (v + 1) % brandStatements.length), 4600);
@@ -66,11 +67,11 @@ function Home() {
               </motion.span>
             </h1>
             <motion.p className="hero-strap body-large" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.48 }}>
-              <b>Real Estate. Strategic Thinking. Informed Decisions.</b> GAK Group helps buyers and investors approach every property decision with clarity-led, outcome-oriented guidance.
+              <b>Your shortcut to smart real estate investment.</b> GAK Group is a trusted wealth advisory firm helping buyers and investors secure high-potential residential and commercial properties in Hyderabad.
             </motion.p>
             <motion.div className="hero-actions" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
               <Button asChild size="lg" className="magnetic-btn h-13 rounded-none px-7 text-xs uppercase tracking-widest">
-                <Link to="/focus">Explore focus areas <MoveRight /></Link>
+                <Link to="/projects">Explore projects <MoveRight /></Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-13 rounded-none border-foreground/30 bg-background/10 px-7 text-xs uppercase tracking-widest backdrop-blur-md hover:bg-foreground hover:text-background">
                 <Link to="/contact">Talk to an advisor</Link>
@@ -99,15 +100,14 @@ function Home() {
         </div>
       </section>
 
+      {/* Who we are + stats */}
       <section className="section-pad home-intro">
-        <div className="section-number">01 / GAK Group</div>
+        <div className="section-number">Who we are</div>
         <Reveal>
-          <h2 className="section-title home-intro-title">We don’t just list property. <em>We shape informed decisions.</em></h2>
+          <h2 className="section-title home-intro-title">A trusted wealth advisory firm for <em>strategic real estate.</em></h2>
         </Reveal>
         <Reveal delay={0.1}>
-          <p className="body-large home-intro-copy">
-            GAK Group is a Hyderabad-based real-estate organization that publicly positions itself as a Strategic Wealth Advisory Firm. Founded in 2015, we focus on property opportunities and strategic guidance for buyers and investors.
-          </p>
+          <p className="body-large home-intro-copy">{whoWeAre}</p>
         </Reveal>
         <div className="stats-grid">
           {aboutStats.map(([value, suffix, label]) => (
@@ -124,30 +124,84 @@ function Home() {
         </AnimatePresence>
       </section>
 
-      <section className="section-pad home-cards">
+      {/* Why invest teaser */}
+      <section className="section-pad invest-teaser">
         <div className="section-head">
-          <div>
-            <p className="eyebrow">Where to next</p>
-            <h2 className="section-title">Explore<br />GAK Group.</h2>
-          </div>
-          <p className="section-intro">Everything you need to understand how we work — split into clear, focused chapters.</p>
+          <div><p className="eyebrow">Why invest in Hyderabad</p><h2 className="section-title">An excellent<br />opportunity.</h2></div>
+          <p className="section-intro">Rapid growth, strong infrastructure and competitive prices make Hyderabad a smart, future-ready choice.</p>
         </div>
-        <div className="home-card-grid">
-          {focusAreas.slice(0, 3).map((f, i) => {
-            const Icon = f.icon;
-            const to = ["/focus", "/market", "/approach"][i];
+        <div className="invest-teaser-grid">
+          {investBenefits.map((b, i) => {
+            const Icon = b.icon;
             return (
-              <Reveal key={f.title} delay={i * 0.08}>
-                <Link to={to} className="home-card">
-                  <Icon />
-                  <h3>{["What we do", "Our market", "Our approach"][i]}</h3>
-                  <p>{["Six publicly identified areas of real-estate focus.", "Rooted in Hyderabad — Kokapet and Bachupally.", "Understand → Explore → Evaluate → Decide."][i]}</p>
-                  <span className="home-card-link">Open <ArrowRight /></span>
-                </Link>
+              <Reveal key={b.title} delay={i * 0.08} className="invest-teaser-card">
+                <Icon />
+                <h3>{b.title}</h3>
+                <p>{b.text}</p>
               </Reveal>
             );
           })}
         </div>
+        <div className="invest-teaser-more">
+          <Link to="/invest" className="text-link">Read why Hyderabad <ArrowRight /></Link>
+        </div>
+      </section>
+
+      {/* Featured projects */}
+      <section className="section-pad home-projects">
+        <div className="section-head">
+          <div><p className="eyebrow">Featured projects</p><h2 className="section-title">Landmarks,<br /><em>prime locations.</em></h2></div>
+          <p className="section-intro">A selection of residential developments in Hyderabad's most sought-after corridors.</p>
+        </div>
+        <div className="home-project-grid">
+          {featured.map((p, i) => (
+            <motion.div key={p.name} initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i % 4) * 0.07 }}>
+              <Link to="/projects" className="home-project-card">
+                <img src={p.image} alt={`${p.name}, ${p.location}`} loading="lazy" />
+                <div className="home-project-overlay" />
+                <div className="home-project-meta">
+                  <small>{p.category}</small>
+                  <h3>{p.name}</h3>
+                  <p>{p.location}</p>
+                </div>
+              </Link>
+            </motion.div>
+          ))}
+        </div>
+        <div className="invest-teaser-more">
+          <Link to="/projects" className="text-link">View all projects <ArrowRight /></Link>
+        </div>
+      </section>
+
+      {/* Partners marquee */}
+      <section className="partners-band">
+        <p className="eyebrow partners-band-title">Trusted by 2500+ channel partners &amp; leading developers</p>
+        <div className="marquee">
+          <div className="marquee-track">
+            {[...partnerLogos, ...partnerLogos].map((p, i) => (
+              <div className="marquee-item" key={`${p.name}-${i}`}>
+                <img src={p.src} alt={p.name} loading="lazy" />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="invest-teaser-more">
+          <Link to="/partners" className="text-link">See our partners <ArrowRight /></Link>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="cta-band">
+        <img src={brand.familyHome} alt="A family securing their new home" className="cta-bg" loading="lazy" />
+        <div className="cta-wash" />
+        <Reveal className="cta-inner">
+          <p className="eyebrow">Begin your journey</p>
+          <h2 className="section-title">Find a property that <em>aligns with your goals.</em></h2>
+          <p className="body-large">Whether it's a comfortable home, a premium commercial space or a high-return investment, we help you make informed choices with confidence.</p>
+          <Button asChild size="lg" className="h-13 rounded-none px-7 text-xs uppercase tracking-widest">
+            <Link to="/contact">Talk to an advisor <ArrowRight /></Link>
+          </Button>
+        </Reveal>
       </section>
     </div>
   );

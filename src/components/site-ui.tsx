@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useInView } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
+import { brand } from "@/lib/gak-images";
 
 /* Animated count-up that fires when scrolled into view */
 export function useCounter(value: number, suffix = "") {
@@ -55,17 +56,9 @@ export function CounterStat({ value, suffix, label, className = "stat", icon: Ic
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="group flex items-center gap-3" aria-label="GAK Group home">
-      <span className="brand-mark">
-        <i />
-        <i />
-        <i />
-      </span>
-      {!compact ? (
-        <span className="font-display text-sm font-semibold uppercase tracking-wide text-foreground">
-          GAK <b className="font-normal text-primary">Group</b>
-        </span>
-      ) : null}
+    <Link to="/" className="brand-logo-link" aria-label="GAK Group home">
+      <img src={brand.gakLogo} alt="GAK Group" className={`brand-logo${compact ? " brand-logo--lg" : ""}`} width={640} height={640} />
+      <span className="brand-word">GAK <b>Group</b></span>
     </Link>
   );
 }

@@ -1,43 +1,52 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Building2, Compass, MapPin } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { motion } from "motion/react";
+import { ArrowRight, Building2 } from "lucide-react";
 import { PageShell, Reveal } from "@/components/site-ui";
-import { locations } from "@/lib/site-data";
+import { popularPlaces } from "@/lib/site-data";
 
 export const Route = createFileRoute("/market")({
-  head: () => ({ meta: [{ title: "Our Market — GAK Group" }] }),
-  component: Market,
+  head: () => ({ meta: [{ title: "Popular Locations — GAK Group" }] }),
+  component: Locations,
 });
 
-function Market() {
+function Locations() {
   return (
     <PageShell
-      eyebrow="Our market"
-      title={<>Rooted in <em>Hyderabad.</em></>}
-      intro="Hyderabad is our publicly identified headquarters and primary real-estate market, with activity in emerging residential districts."
+      eyebrow="Most popular places"
+      title={<>Find flats in these <em>Hyderabad locations.</em></>}
+      intro="From the Financial District to Kokapet and the Outer Ring Road corridor — explore Hyderabad's fastest-growing, highest-potential residential destinations."
     >
-      <section className="section-pad market-section">
-        <div className="market-grid">
-          {locations.map((loc, index) => (
-            <Reveal key={loc.name} className="market-card" delay={index * 0.08}>
-              <span className="market-index">0{index + 1}</span>
-              <MapPin />
-              <h3>{loc.name}</h3>
-              <p>{loc.note}</p>
-            </Reveal>
+      <section className="section-pad places-section">
+        <div className="places-grid">
+          {popularPlaces.map((place, i) => (
+            <motion.article
+              key={place.name}
+              className="place-card"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: (i % 3) * 0.08 }}
+              whileHover="hover"
+            >
+              <motion.img variants={{ hover: { scale: 1.07 } }} transition={{ duration: 0.7 }} src={place.image} alt={`Property in ${place.name}, Hyderabad`} loading="lazy" />
+              <div className="place-overlay" />
+              <div className="place-meta">
+                <span className="place-index">0{i + 1}</span>
+                <h3>{place.name}</h3>
+                <p>{place.note}</p>
+              </div>
+            </motion.article>
           ))}
-          <Reveal className="market-card market-note" delay={0.24}>
-            <Compass />
-            <h3>Hyderabad Real Estate</h3>
-            <p>Specifically identified among GAK Group’s areas of specialization, spanning apartments, villas, plots and properties.</p>
-          </Reveal>
         </div>
 
-        <div className="map-block map-block--page">
-          <div className="map-grid" />
-          <div className="map-river" />
-          <span className="map-pin"><i /><Building2 /></span>
-          <div className="map-label">GAK Group<br /><small>Hyderabad, Telangana</small></div>
-        </div>
+        <Reveal className="places-cta">
+          <Building2 />
+          <div>
+            <h3>Not sure which location fits your goals?</h3>
+            <p>Our advisors help you compare corridors, pricing and long-term potential — then find the property that aligns with your objectives.</p>
+          </div>
+          <Link to="/contact" className="places-cta-link">Talk to an advisor <ArrowRight /></Link>
+        </Reveal>
       </section>
     </PageShell>
   );

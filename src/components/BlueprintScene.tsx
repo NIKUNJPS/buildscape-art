@@ -16,23 +16,23 @@ import * as THREE from "three";
 const GROUND_Y = -1.9;
 
 const C = {
-  ink: "#0E1729",
-  gold: "#E3B24C",
-  goldSoft: "#EFCB7C",
-  champagne: "#F2E6C6",
-  bronze: "#8A6A2E",
-  steel: "#2B3A5B",
-  steelLight: "#42588A",
-  concrete: "#818CA4",
-  concreteWarm: "#98A2B8",
-  slab: "#6A7488",
-  glass: "#16233D",
-  glassCool: "#2E4674",
+  ink: "#0E1A2B",
+  gold: "#2E90D0",       // brand azure (accent)
+  goldSoft: "#5FB0E4",
+  champagne: "#DCE8F4",  // light steel / near-white
+  bronze: "#37506E",     // slate roof
+  steel: "#37485F",
+  steelLight: "#57748F",
+  concrete: "#8A93A2",
+  concreteWarm: "#9CA5B2",
+  slab: "#6C7482",
+  glass: "#16233B",
+  glassCool: "#356AA6",
 };
 
 // ---- master timeline (seconds) ----
 const CRANE_ERECT = 1.7;                 // crane grows from the ground
-const SKY = { start: 2.1, delay: 0.4, grow: 0.72, floors: 12, fh: 0.52, x: 0.4, z: -0.6 };
+const SKY = { start: 2.1, delay: 0.4, grow: 0.72, floors: 12, fh: 0.52, x: -0.3, z: -1.15 };
 const STRUCT_DUR = (SKY.floors - 1) * SKY.delay + SKY.grow; // ≈ 5.12
 const FOUND_AT = 1.3;                     // foundations after the crane is up
 const FACADE_START = SKY.start + STRUCT_DUR * 0.28;
@@ -42,7 +42,7 @@ const CYCLE = 15;
 const RESET_START = CYCLE - 0.8;
 const RESET_DUR = 0.7;
 
-const CRANE = { x: -1.7, z: SKY.z, mastH: SKY.floors * SKY.fh + 1.75 };
+const CRANE = { x: -2.0, z: SKY.z, mastH: SKY.floors * SKY.fh + 1.75 };
 
 function smoothStep(v: number) {
   const t = THREE.MathUtils.clamp(v, 0, 1);
@@ -285,7 +285,7 @@ function Skyscraper({ reduced, onPhase }: { reduced: boolean; onPhase: (p: strin
 
 /* ------------------------- Apartment block -------------------------- */
 
-const APT = { start: 2.4, delay: 0.4, grow: 0.7, floors: 6, fh: 0.55, x: 3.35, z: 0.5 };
+const APT = { start: 2.4, delay: 0.4, grow: 0.7, floors: 6, fh: 0.55, x: 3.55, z: 1.35 };
 
 function ApartmentBlock({ reduced }: { reduced: boolean }) {
   const foundation = useRef<THREE.Mesh>(null);
@@ -316,10 +316,10 @@ function ApartmentBlock({ reduced }: { reduced: boolean }) {
     }
   });
 
-  const w = 2.4;
-  const d = 1.9;
+  const w = 2.0;
+  const d = 1.6;
   return (
-    <group position={[APT.x, 0, APT.z]} rotation-y={-0.35}>
+    <group position={[APT.x, 0, APT.z]} rotation-y={-0.4}>
       <mesh ref={foundation} position={[0, GROUND_Y + 0.04, 0]}>
         <boxGeometry args={[w + 0.4, 0.16, d + 0.4]} />
         <meshStandardMaterial color={C.slab} roughness={0.85} />
@@ -359,7 +359,7 @@ function ApartmentBlock({ reduced }: { reduced: boolean }) {
 
 /* ------------------------------ Villa ------------------------------- */
 
-const VILLA = { start: 2.2, x: -3.25, z: 1.7 };
+const VILLA = { start: 2.2, x: -3.4, z: 1.5 };
 
 function Villa({ reduced }: { reduced: boolean }) {
   const base = useRef<THREE.Mesh>(null);
@@ -482,14 +482,14 @@ function Site({ onPhase, reduced }: { onPhase: (p: string) => void; reduced: boo
   });
 
   return (
-    <group ref={group} position={[0.15, -0.15, 0]} rotation={[0.06, -0.34, 0]} scale={0.72}>
+    <group ref={group} position={[0.1, -0.12, 0]} rotation={[0.06, -0.28, 0]} scale={0.64}>
       <Skyscraper reduced={reduced} onPhase={onPhase} />
       <ApartmentBlock reduced={reduced} />
       <Villa reduced={reduced} />
       <TowerCrane reduced={reduced} />
       <SiteAtmosphere reduced={reduced} />
       <gridHelper args={[24, 26, C.gold, C.steel]} position={[0, GROUND_Y - 0.02, 0]} />
-      <ContactShadows position={[0, GROUND_Y - 0.03, 0]} opacity={0.55} scale={16} blur={2.6} far={9} resolution={256} color="#050912" />
+      <ContactShadows position={[0, GROUND_Y - 0.03, 0]} opacity={0.55} scale={16} blur={2.6} far={9} resolution={256} color="#030812" />
     </group>
   );
 }
@@ -516,7 +516,7 @@ export function BlueprintScene() {
       <Canvas
         frameloop={active ? "always" : "never"}
         dpr={[1, 1.3]}
-        camera={{ position: [0.35, 2.35, 13.8], fov: 44 }}
+        camera={{ position: [0.25, 2.4, 14.8], fov: 46 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         performance={{ min: 0.5 }}
       >

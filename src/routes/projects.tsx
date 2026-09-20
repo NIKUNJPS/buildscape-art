@@ -17,9 +17,9 @@ function Projects() {
 
   return (
     <PageShell
-      eyebrow="Publicly identified experience"
-      title={<>Property, <em>with proof.</em></>}
-      intro="Public property information associates GAK Group with residential villas and apartments in Hyderabad."
+      eyebrow="Our projects"
+      title={<>Landmark projects, <em>prime locations.</em></>}
+      intro="A curated selection of residential and commercial developments across Hyderabad's most sought-after, high-growth corridors."
     >
       <section className="section-pad projects-section projects-section--page">
         <div className="project-grid">

@@ -14,41 +14,77 @@ import {
   Sparkles,
   Target,
   TrendingUp,
+  Trees,
   type LucideIcon,
 } from "lucide-react";
-import projectVilla from "@/assets/project-villa.jpg";
-import projectAtrium from "@/assets/project-atrium.jpg";
-import projectCoast from "@/assets/project-coast.jpg";
+import { projectImages } from "@/lib/gak-images";
 
 export const navItems: Array<{ label: string; to: string }> = [
   { label: "Home", to: "/" },
   { label: "About", to: "/about" },
-  { label: "Focus", to: "/focus" },
-  { label: "Market", to: "/market" },
-  { label: "Approach", to: "/approach" },
+  { label: "Why Invest", to: "/invest" },
   { label: "Projects", to: "/projects" },
-  { label: "Leadership", to: "/leadership" },
+  { label: "Locations", to: "/market" },
+  { label: "Partners", to: "/partners" },
   { label: "Contact", to: "/contact" },
+];
+
+export const whoWeAre =
+  "GAK Group is a trusted wealth advisory firm specializing in strategic real estate investments. We provide residential and commercial real estate advisory services, property investment advisory, and real estate risk assessment — helping clients secure high-potential properties with confidence and long-term value.";
+
+export const aboutStats: Array<[number, string, string]> = [
+  [10, "+", "Years of Service"],
+  [800, "+", "Satisfied Customers"],
+  [2500, "+", "Channel Partners"],
+  [50, "+", "Projects"],
 ];
 
 export type FocusArea = { icon: LucideIcon; num: string; title: string; text: string; className?: string };
 
 export const focusAreas: FocusArea[] = [
-  { icon: Building2, num: "01", title: "Real Estate", text: "Guidance across residential and investment real estate in Hyderabad's high-growth corridors.", className: "md:col-span-2" },
-  { icon: Home, num: "02", title: "Apartments & Flats", text: "Residential apartment opportunities, including launches publicly promoted in Kokapet, Hyderabad." },
-  { icon: Landmark, num: "03", title: "Villas", text: "Independent villa living, including the publicly identified GAK Chirayu Villas in Bachupally." },
-  { icon: LandPlot, num: "04", title: "Plots & Properties", text: "Land and property opportunities evaluated against your requirements and investment objectives." },
-  { icon: TrendingUp, num: "05", title: "Real-Estate Investing", text: "Investment-minded property guidance focused on long-term, outcome-oriented value." },
-  { icon: Gem, num: "06", title: "Strategic Wealth Advisory", text: "Clarity-led advisory that frames every property decision around your individual goals." },
+  { icon: Building2, num: "01", title: "Real Estate Advisory", text: "Strategic guidance across residential and commercial real estate in Hyderabad's high-growth corridors.", className: "md:col-span-2" },
+  { icon: Home, num: "02", title: "Apartments & Flats", text: "Premium residential apartments across the city's most sought-after gated communities." },
+  { icon: Landmark, num: "03", title: "Villas", text: "Independent and gated villa living, thoughtfully designed for a premium lifestyle." },
+  { icon: LandPlot, num: "04", title: "Plots & Commercial", text: "Land, plots and commercial spaces evaluated against your requirements and objectives." },
+  { icon: TrendingUp, num: "05", title: "Investment Advisory", text: "Property investment advisory focused on long-term, high-return, outcome-oriented value." },
+  { icon: ShieldCheck, num: "06", title: "Risk Assessment", text: "Real-estate risk assessment so you can secure high-potential properties with confidence." },
 ];
 
 export type ApproachStep = { icon: LucideIcon; num: string; title: string; text: string };
 
 export const approachSteps: ApproachStep[] = [
-  { icon: Search, num: "01", title: "Understand", text: "Understanding the requirement first — your goals, timeline, and constraints before anything else." },
-  { icon: Compass, num: "02", title: "Explore", text: "Exploring relevant property opportunities that genuinely fit your individual requirements." },
-  { icon: LineChart, num: "03", title: "Evaluate", text: "Evaluating the available information — location, pricing, specifications, and approvals." },
+  { icon: Search, num: "01", title: "Understand", text: "Understanding your requirement first — goals, timeline, and budget before anything else." },
+  { icon: Compass, num: "02", title: "Explore", text: "Exploring relevant residential and commercial opportunities that fit your requirements." },
+  { icon: LineChart, num: "03", title: "Evaluate", text: "Evaluating the information — location, pricing, approvals, and long-term return potential." },
   { icon: CheckCircle2, num: "04", title: "Decide", text: "Making an informed, outcome-oriented decision with clarity maintained at every step." },
+];
+
+export const whyGak: Array<{ icon: LucideIcon; title: string; text: string }> = [
+  { icon: ShieldCheck, title: "Trust & Transparency", text: "We ensure reliable and secure transactions with complete transparency, delivering maximum trust and satisfaction across every property and investment segment." },
+  { icon: TrendingUp, title: "Growth Opportunities", text: "We continuously explore new growth opportunities in infrastructure and development, creating sustainable value for living, expansion and long-term investment." },
+  { icon: Sparkles, title: "Integrity & Excellence", text: "We uphold the highest standards of integrity and service excellence, supported by advanced customer support throughout your entire buying and investment journey." },
+  { icon: LineChart, title: "Economic Value", text: "Our visionary developments and strategic investments contribute to economic growth, offering strong returns and long-term value in residential and commercial real estate." },
+  { icon: Gem, title: "Lasting Value", text: "GAK Group believes in the art of creating lasting value across generations — helping you explore possibilities and make informed, rewarding choices." },
+];
+
+export type InvestBenefit = { icon: LucideIcon; title: string; text: string };
+
+export const investBenefits: InvestBenefit[] = [
+  {
+    icon: Sparkles,
+    title: "Thoughtful Design & Premium Lifestyle",
+    text: "Residential properties in Hyderabad balance modern architecture with comfortable living — a premium lifestyle with high-quality features and amenities at attractive price points, in configurations and sizes to suit every buyer, with strong value appreciation.",
+  },
+  {
+    icon: Trees,
+    title: "Excellent Connectivity & Green Environment",
+    text: "Hyderabad is known for planned development, green surroundings and excellent connectivity — road networks, metro rail, railways and an international airport, with proximity to major IT parks and business districts adding immense value.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Well-Equipped Infrastructure & Security",
+    text: "Reliable power, continuous water, high-quality construction and thoughtfully planned layouts come as standard, with advanced security systems and surveillance ensuring safety for residents, businesses and investors.",
+  },
 ];
 
 export type Project = {
@@ -61,40 +97,44 @@ export type Project = {
   copy: string;
 };
 
+const P = projectImages;
+
 export const projects: Project[] = [
-  { name: "GAK Chirayu Villas", location: "Bachupally, Hyderabad", category: "Villas", tag: "Residential", image: projectVilla, specs: ["Villas", "Bachupally", "GAK Group development"], copy: "Publicly identified as a GAK Group residential villa development in Bachupally, Hyderabad. Project specifications, approvals and availability should be independently verified." },
-  { name: "Kokapet Residences", location: "Kokapet, Hyderabad", category: "Apartments", tag: "Residential", image: projectAtrium, specs: ["Apartments", "Kokapet", "Publicly promoted"], copy: "Residential apartment opportunities publicly promoted by GAK Group in Kokapet, one of Hyderabad's fast-growing residential districts." },
-  { name: "Plots & Properties", location: "Hyderabad", category: "Plots & Properties", tag: "Land", image: projectCoast, specs: ["Plots", "Hyderabad", "By objective"], copy: "Land and property opportunities across the Hyderabad market, evaluated against your individual requirements and investment objectives." },
+  { name: "Rajapushpa Infina", location: "Financial District, Hyderabad", category: "Apartments", tag: "Residential", image: P.rajapushpaInfina, specs: ["High-rise", "Financial District", "Premium"], copy: "Landmark high-rise residences in Hyderabad's Financial District, offering premium apartments with resort-grade amenities and strong long-term appreciation." },
+  { name: "Rajapushpa Pristinia", location: "Kokapet, Hyderabad", category: "Apartments", tag: "Residential", image: P.rajapushpaPristinia, specs: ["Apartments", "Kokapet", "Gated community"], copy: "Premium gated-community apartments in Kokapet, one of Hyderabad's fastest-appreciating residential corridors along the Outer Ring Road." },
+  { name: "Rajapushpa Provinica", location: "Kokapet, Hyderabad", category: "Apartments", tag: "Residential", image: P.rajapushpaProvinica, specs: ["Apartments", "Kokapet", "Skyline living"], copy: "Elegant high-rise living in Kokapet with modern facilities, thoughtful layouts and excellent connectivity to IT hubs and business districts." },
+  { name: "Aparna New Lands", location: "Nallagandla, Hyderabad", category: "Apartments", tag: "Residential", image: P.aparnaNewLands, specs: ["Apartments", "Nallagandla", "Family living"], copy: "Spacious family residences in Nallagandla, blending green surroundings with well-equipped infrastructure and strong community amenities." },
+  { name: "Candeur Crescent", location: "Gachibowli, Hyderabad", category: "Apartments", tag: "Residential", image: P.candeurCrescent, specs: ["Apartments", "Gachibowli", "IT-hub proximity"], copy: "Contemporary residences in Gachibowli, minutes from major IT parks and business districts — a smart, future-ready investment choice." },
+  { name: "Radhey Raaga Villas", location: "Velimela, Hyderabad", category: "Villas", tag: "Residential", image: P.radheyRaaga, specs: ["4 BHK Villas", "Velimela", "Independent"], copy: "Independent 4 BHK villas in Velimela offering private, premium living with modern architecture and generous open space." },
+  { name: "DSR Developments", location: "Gachibowli, Hyderabad", category: "Apartments", tag: "Residential", image: P.dsr, specs: ["Apartments", "Gachibowli", "Premium"], copy: "Quality residences by a leading Hyderabad developer, thoughtfully designed for comfortable living with reliable infrastructure and security." },
+  { name: "Green Space", location: "Bachupally, Hyderabad", category: "Apartments", tag: "Residential", image: P.greenSpace, specs: ["Apartments", "Bachupally", "Green living"], copy: "Green, community-led living in Bachupally with wide roads, clean surroundings and world-class infrastructure in a rapidly growing district." },
 ];
 
-export const locations: Array<{ name: string; note: string }> = [
-  { name: "Kokapet", note: "Apartment opportunities publicly promoted by GAK Group in a fast-growing Hyderabad residential district." },
-  { name: "Bachupally", note: "Home to GAK Chirayu Villas — a publicly identified GAK Group residential villa development." },
+export const popularPlaces: Array<{ name: string; note: string; image: string }> = [
+  { name: "Kokapet", note: "A fast-appreciating residential corridor along the Outer Ring Road, home to premium high-rise communities.", image: P.rajapushpaPristinia },
+  { name: "Financial District", note: "Hyderabad's premier business and residential hub, close to IT parks and commercial landmarks.", image: P.rajapushpaInfina },
+  { name: "Gachibowli", note: "A prime IT-corridor location with excellent connectivity, minutes from major tech campuses.", image: P.candeurCrescent },
+  { name: "Bachupally", note: "A rapidly growing residential district known for green surroundings and world-class infrastructure.", image: P.greenSpace },
+  { name: "Velimela", note: "An emerging premium villa destination offering independent, spacious living near the ORR.", image: P.radheyRaaga },
+  { name: "Nallagandla", note: "A family-friendly locality with planned development, green space and strong community amenities.", image: P.aparnaNewLands },
 ];
 
 export const commitments: Array<[LucideIcon, string]> = [
   [Sparkles, "Clarity-led advisory"],
   [Target, "Outcome-oriented guidance"],
-  [ShieldCheck, "Independent verification"],
+  [ShieldCheck, "Secure & transparent"],
   [Handshake, "With you at every stage"],
 ];
 
 export const glance: Array<[string, string]> = [
   ["Company", "GAK Group"],
-  ["Industry", "Real Estate"],
+  ["Industry", "Real Estate & Wealth Advisory"],
   ["Founded", "2015"],
-  ["Company type", "Privately Held"],
+  ["Experience", "10+ Years of Service"],
   ["Headquarters", "Hyderabad, Telangana, India"],
-  ["Public positioning", "Strategic Wealth Advisory Firm"],
+  ["Positioning", "Strategic Wealth Advisory Firm"],
   ["Primary market", "Hyderabad"],
-  ["Specialties", "Real Estate · Apartments · Flats · Villas · Plots · Properties · Hyderabad Real Estate · Investing"],
-];
-
-export const aboutStats: Array<[number, string, string]> = [
-  [11, "+", "Years guiding buyers"],
-  [6, "", "Focus verticals"],
-  [4, "", "Stage clarity process"],
-  [2, "", "Signature locations"],
+  ["Specialties", "Residential · Commercial · Villas · Plots · Investment Advisory · Risk Assessment"],
 ];
 
 export const mapPin = MapPin;

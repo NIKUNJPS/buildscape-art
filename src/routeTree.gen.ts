@@ -11,11 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as ApproachRouteImport } from './routes/approach'
 import { Route as ContactRouteImport } from './routes/contact'
-import { Route as FocusRouteImport } from './routes/focus'
-import { Route as LeadershipRouteImport } from './routes/leadership'
+import { Route as InvestRouteImport } from './routes/invest'
 import { Route as MarketRouteImport } from './routes/market'
+import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as ProjectsRouteImport } from './routes/projects'
 
 const IndexRoute = IndexRouteImport.update({
@@ -28,29 +27,24 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApproachRoute = ApproachRouteImport.update({
-  id: '/approach',
-  path: '/approach',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FocusRoute = FocusRouteImport.update({
-  id: '/focus',
-  path: '/focus',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LeadershipRoute = LeadershipRouteImport.update({
-  id: '/leadership',
-  path: '/leadership',
+const InvestRoute = InvestRouteImport.update({
+  id: '/invest',
+  path: '/invest',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarketRoute = MarketRouteImport.update({
   id: '/market',
   path: '/market',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnersRoute = PartnersRouteImport.update({
+  id: '/partners',
+  path: '/partners',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRoute = ProjectsRouteImport.update({
@@ -62,32 +56,29 @@ const ProjectsRoute = ProjectsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/approach': typeof ApproachRoute
   '/contact': typeof ContactRoute
-  '/focus': typeof FocusRoute
-  '/leadership': typeof LeadershipRoute
+  '/invest': typeof InvestRoute
   '/market': typeof MarketRoute
+  '/partners': typeof PartnersRoute
   '/projects': typeof ProjectsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/approach': typeof ApproachRoute
   '/contact': typeof ContactRoute
-  '/focus': typeof FocusRoute
-  '/leadership': typeof LeadershipRoute
+  '/invest': typeof InvestRoute
   '/market': typeof MarketRoute
+  '/partners': typeof PartnersRoute
   '/projects': typeof ProjectsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/approach': typeof ApproachRoute
   '/contact': typeof ContactRoute
-  '/focus': typeof FocusRoute
-  '/leadership': typeof LeadershipRoute
+  '/invest': typeof InvestRoute
   '/market': typeof MarketRoute
+  '/partners': typeof PartnersRoute
   '/projects': typeof ProjectsRoute
 }
 export interface FileRouteTypes {
@@ -95,42 +86,38 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
-    | '/approach'
     | '/contact'
-    | '/focus'
-    | '/leadership'
+    | '/invest'
     | '/market'
+    | '/partners'
     | '/projects'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
-    | '/approach'
     | '/contact'
-    | '/focus'
-    | '/leadership'
+    | '/invest'
     | '/market'
+    | '/partners'
     | '/projects'
   id:
     | '__root__'
     | '/'
     | '/about'
-    | '/approach'
     | '/contact'
-    | '/focus'
-    | '/leadership'
+    | '/invest'
     | '/market'
+    | '/partners'
     | '/projects'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  ApproachRoute: typeof ApproachRoute
   ContactRoute: typeof ContactRoute
-  FocusRoute: typeof FocusRoute
-  LeadershipRoute: typeof LeadershipRoute
+  InvestRoute: typeof InvestRoute
   MarketRoute: typeof MarketRoute
+  PartnersRoute: typeof PartnersRoute
   ProjectsRoute: typeof ProjectsRoute
 }
 
@@ -150,13 +137,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/approach': {
-      id: '/approach'
-      path: '/approach'
-      fullPath: '/approach'
-      preLoaderRoute: typeof ApproachRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -164,18 +144,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/focus': {
-      id: '/focus'
-      path: '/focus'
-      fullPath: '/focus'
-      preLoaderRoute: typeof FocusRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/leadership': {
-      id: '/leadership'
-      path: '/leadership'
-      fullPath: '/leadership'
-      preLoaderRoute: typeof LeadershipRouteImport
+    '/invest': {
+      id: '/invest'
+      path: '/invest'
+      fullPath: '/invest'
+      preLoaderRoute: typeof InvestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/market': {
@@ -183,6 +156,13 @@ declare module '@tanstack/react-router' {
       path: '/market'
       fullPath: '/market'
       preLoaderRoute: typeof MarketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partners': {
+      id: '/partners'
+      path: '/partners'
+      fullPath: '/partners'
+      preLoaderRoute: typeof PartnersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects': {
@@ -198,11 +178,10 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  ApproachRoute: ApproachRoute,
   ContactRoute: ContactRoute,
-  FocusRoute: FocusRoute,
-  LeadershipRoute: LeadershipRoute,
+  InvestRoute: InvestRoute,
   MarketRoute: MarketRoute,
+  PartnersRoute: PartnersRoute,
   ProjectsRoute: ProjectsRoute,
 }
 export const routeTree = rootRouteImport
