@@ -30,7 +30,7 @@ export const navItems: Array<{ label: string; to: string }> = [
 ];
 
 export const whoWeAre =
-  "GAK Group is a trusted wealth advisory firm specializing in strategic real estate investments. We provide residential and commercial real estate advisory services, property investment advisory, and real estate risk assessment — helping clients secure high-potential properties with confidence and long-term value.";
+  "GAK Properties is a trusted wealth advisory firm specializing in strategic real estate investments. We provide residential and commercial real estate advisory services, property investment advisory, and real estate risk assessment — helping clients secure high-potential properties with confidence and long-term value.";
 
 export const aboutStats: Array<[number, string, string]> = [
   [10, "+", "Years of Service"],
@@ -64,7 +64,7 @@ export const whyGak: Array<{ icon: LucideIcon; title: string; text: string }> = 
   { icon: TrendingUp, title: "Growth Opportunities", text: "We continuously explore new growth opportunities in infrastructure and development, creating sustainable value for living, expansion and long-term investment." },
   { icon: Sparkles, title: "Integrity & Excellence", text: "We uphold the highest standards of integrity and service excellence, supported by advanced customer support throughout your entire buying and investment journey." },
   { icon: LineChart, title: "Economic Value", text: "Our visionary developments and strategic investments contribute to economic growth, offering strong returns and long-term value in residential and commercial real estate." },
-  { icon: Gem, title: "Lasting Value", text: "GAK Group believes in the art of creating lasting value across generations — helping you explore possibilities and make informed, rewarding choices." },
+  { icon: Gem, title: "Lasting Value", text: "GAK Properties believes in the art of creating lasting value across generations — helping you explore possibilities and make informed, rewarding choices." },
 ];
 
 export type InvestBenefit = { icon: LucideIcon; title: string; text: string };
@@ -127,7 +127,7 @@ export const commitments: Array<[LucideIcon, string]> = [
 ];
 
 export const glance: Array<[string, string]> = [
-  ["Company", "GAK Group"],
+  ["Company", "GAK Properties"],
   ["Industry", "Real Estate & Wealth Advisory"],
   ["Founded", "2015"],
   ["Experience", "10+ Years of Service"],

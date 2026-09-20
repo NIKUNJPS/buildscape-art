@@ -17,7 +17,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-top">
         <div className="footer-brand">
-          <img src={brand.gakLogo} alt="GAK Group" className="footer-logo" width={300} height={300} loading="lazy" />
+          <img src={brand.gakLogo} alt="GAK Properties" className="footer-logo" width={300} height={300} loading="lazy" />
           <p className="footer-line">
             Real Estate.
             <br />
@@ -52,8 +52,13 @@ export function SiteFooter() {
         Property prices, availability, specifications and regulatory information may change. Buyers and investors should independently verify all relevant project, legal, financial and regulatory information before making a decision.
       </p>
       <div className="footer-bottom">
-        <span>© 2026 GAK Group. All rights reserved.</span>
-        <span>With You Always, All Ways!</span>
+        <span>© 2026 GAK Properties. All rights reserved.</span>
+        <span className="footer-credit">
+          Developed by{" "}
+          <a href="https://www.avexiainnovations.com" target="_blank" rel="noreferrer noopener">
+            Avexia Innovations Pvt Ltd
+          </a>
+        </span>
         <Button asChild variant="ghost" size="icon">
           <a href="#top" aria-label="Back to top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
             <ArrowUp />

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 /* ------------------------------------------------------------------ *
- * GAK Group — real-time construction simulation (optimised)
+ * GAK Properties — real-time construction simulation (optimised)
  * Sequence per loop: the tower crane self-erects from the ground →
  * foundations are laid → the crane lifts the skyscraper's floors into
  * place one by one, with an apartment block and a villa rising beside

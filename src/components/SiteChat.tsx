@@ -25,7 +25,7 @@ const starter: ChatMessage[] = [
   {
     id: 1,
     role: "assistant",
-    text: "Welcome to **GAK Group** — Strategic Wealth Advisory in Hyderabad. Ask about apartments, villas, plots, or how our clarity-led approach works.",
+    text: "Welcome to **GAK Properties** — Strategic Wealth Advisory in Hyderabad. Ask about apartments, villas, plots, or how our clarity-led approach works.",
   },
 ];
 
@@ -79,7 +79,7 @@ export function SiteChat() {
             exit={{ opacity: 0, y: 18, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 290, damping: 26 }}
             className="chat-panel flex h-[min(560px,72vh)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden"
-            aria-label="GAK Group advisory assistant"
+            aria-label="GAK Properties advisory assistant"
           >
             <header className="flex items-center gap-3 border-b border-border/70 px-4 py-3.5">
               <div className="grid size-10 place-items-center border border-primary/40 bg-primary/10 text-primary">

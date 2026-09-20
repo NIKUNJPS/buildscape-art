@@ -7,14 +7,14 @@ import { aboutStats, approachSteps, commitments, focusAreas, glance, whoWeAre, w
 import { brand } from "@/lib/gak-images";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({ meta: [{ title: "About — GAK Group" }] }),
+  head: () => ({ meta: [{ title: "About — GAK Properties" }] }),
   component: About,
 });
 
 function About() {
   return (
     <PageShell
-      eyebrow="About GAK Group"
+      eyebrow="About GAK Properties"
       title={<>A trusted <em>wealth advisory</em> firm.</>}
       intro="Founded with a focused vision to simplify real estate investment — one of Hyderabad's most trusted real estate brands."
     >
@@ -25,10 +25,10 @@ function About() {
             <p className="eyebrow">Who we are</p>
             <h2 className="section-title">Strategic real estate, <em>simplified.</em></h2>
             <p className="body-large">{whoWeAre}</p>
-            <p className="body-large about-copy-sub">Driven by deep passion and commitment, GAK Group guides every residential, commercial and investment decision with reliable, transparent transactions — delivering maximum trust and satisfaction to our clients.</p>
+            <p className="body-large about-copy-sub">Driven by deep passion and commitment, GAK Properties guides every residential, commercial and investment decision with reliable, transparent transactions — delivering maximum trust and satisfaction to our clients.</p>
           </Reveal>
           <Reveal className="legacy-image-wrap">
-            <img src={brand.familyHome} alt="A family securing their new home with GAK Group" width={1408} height={1008} loading="lazy" className="legacy-image" />
+            <img src={brand.familyHome} alt="A family securing their new home with GAK Properties" width={1408} height={1008} loading="lazy" className="legacy-image" />
             <div className="image-label"><span>With You Always</span><small>All Ways!</small></div>
           </Reveal>
         </div>
@@ -42,7 +42,7 @@ function About() {
       {/* Why GAK */}
       <section className="section-pad whygak-section">
         <div className="section-head">
-          <div><p className="eyebrow">Why GAK Group</p><h2 className="section-title">Hyderabad's preferred<br />real estate expert.</h2></div>
+          <div><p className="eyebrow">Why GAK Properties</p><h2 className="section-title">Hyderabad's preferred<br />real estate expert.</h2></div>
           <p className="section-intro">Five principles that guide every property and investment decision we make on your behalf.</p>
         </div>
         <div className="whygak-grid">
@@ -102,13 +102,13 @@ function About() {
 
       {/* Leadership */}
       <section className="section-pad leadership-section">
-        <div className="section-head"><div><p className="eyebrow">Leadership</p><h2 className="section-title">The mind behind<br /><em>the strategy.</em></h2></div><p className="section-intro">Public professional information identifies the leadership guiding GAK Group's real-estate and advisory work.</p></div>
+        <div className="section-head"><div><p className="eyebrow">Leadership</p><h2 className="section-title">The mind behind<br /><em>the strategy.</em></h2></div><p className="section-intro">Public professional information identifies the leadership guiding GAK Properties' real-estate and advisory work.</p></div>
         <Reveal className="leadership-feature">
           <div className="leadership-monogram"><span>BA</span><i /></div>
           <div className="leadership-copy">
             <p className="eyebrow">Chief Executive Officer</p>
             <h3>Babu Anjaneiyalu</h3>
-            <p className="body-large">Public professional information identifies Babu Anjaneiyalu as the CEO of GAK Group, associating his professional work with Hyderabad real estate, investment advisory and commercial real estate.</p>
+            <p className="body-large">Public professional information identifies Babu Anjaneiyalu as the CEO of GAK Properties, associating his professional work with Hyderabad real estate, investment advisory and commercial real estate.</p>
             <div className="leadership-tags"><span>Hyderabad real estate</span><span>Investment advisory</span><span>Commercial real estate</span></div>
           </div>
         </Reveal>
@@ -117,7 +117,7 @@ function About() {
       {/* Commitment + Glance */}
       <section className="glance-section section-pad">
         <div className="dust-field">{Array.from({ length: 14 }).map((_, i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</div>
-        <div className="section-head"><div><p className="eyebrow">Company at a glance</p><h2 className="section-title">The essentials.</h2></div><p className="section-intro">Key facts about GAK Group, at a glance.</p></div>
+        <div className="section-head"><div><p className="eyebrow">Company at a glance</p><h2 className="section-title">The essentials.</h2></div><p className="section-intro">Key facts about GAK Properties, at a glance.</p></div>
         <dl className="glance-grid">
           {glance.map(([term, value]) => (
             <div key={term} className="glance-row"><dt>{term}</dt><dd>{value}</dd></div>

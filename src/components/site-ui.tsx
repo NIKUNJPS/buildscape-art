@@ -56,9 +56,9 @@ export function CounterStat({ value, suffix, label, className = "stat", icon: Ic
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="brand-logo-link" aria-label="GAK Group home">
-      <img src={brand.gakLogo} alt="GAK Group" className={`brand-logo${compact ? " brand-logo--lg" : ""}`} width={640} height={640} />
-      <span className="brand-word">GAK <b>Group</b></span>
+    <Link to="/" className="brand-logo-link" aria-label="GAK Properties home">
+      <img src={brand.gakLogo} alt="GAK Properties" className={`brand-logo${compact ? " brand-logo--lg" : ""}`} width={640} height={640} />
+      <span className="brand-word">GAK <b>Properties</b></span>
     </Link>
   );
 }

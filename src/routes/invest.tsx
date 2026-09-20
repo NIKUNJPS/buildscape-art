@@ -6,7 +6,7 @@ import { PageShell, Reveal } from "@/components/site-ui";
 import { investBenefits } from "@/lib/site-data";
 
 export const Route = createFileRoute("/invest")({
-  head: () => ({ meta: [{ title: "Why Invest in Hyderabad — GAK Group" }] }),
+  head: () => ({ meta: [{ title: "Why Invest in Hyderabad — GAK Properties" }] }),
   component: Invest,
 });
 

@@ -5,7 +5,7 @@ import { PageShell, Reveal } from "@/components/site-ui";
 import { popularPlaces } from "@/lib/site-data";
 
 export const Route = createFileRoute("/market")({
-  head: () => ({ meta: [{ title: "Popular Locations — GAK Group" }] }),
+  head: () => ({ meta: [{ title: "Popular Locations — GAK Properties" }] }),
   component: Locations,
 });
 

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/site-ui";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({ meta: [{ title: "Contact — GAK Group" }] }),
+  head: () => ({ meta: [{ title: "Contact — GAK Properties" }] }),
   component: Contact,
 });
 
@@ -64,7 +64,7 @@ function Contact() {
           <div className="map-grid" />
           <div className="map-river" />
           <span className="map-pin"><i /><Building2 /></span>
-          <div className="map-label">GAK Group<br /><small>Hyderabad, Telangana</small></div>
+          <div className="map-label">GAK Properties<br /><small>Hyderabad, Telangana</small></div>
         </div>
       </section>
     </PageShell>

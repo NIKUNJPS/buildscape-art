@@ -4,7 +4,7 @@ import { PageShell, Reveal } from "@/components/site-ui";
 import { partnerLogos } from "@/lib/gak-images";
 
 export const Route = createFileRoute("/partners")({
-  head: () => ({ meta: [{ title: "Channel Partners — GAK Group" }] }),
+  head: () => ({ meta: [{ title: "Channel Partners — GAK Properties" }] }),
   component: Partners,
 });
 
@@ -13,7 +13,7 @@ function Partners() {
     <PageShell
       eyebrow="Our channel partners"
       title={<>Trusted by <em>2500+ partners.</em></>}
-      intro="GAK Group collaborates with Hyderabad's most respected developers and 2500+ channel partners to bring you the city's best residential and commercial opportunities."
+      intro="GAK Properties collaborates with Hyderabad's most respected developers and 2500+ channel partners to bring you the city's best residential and commercial opportunities."
       variant="light"
     >
       <section className="section-pad partners-page">

@@ -8,7 +8,7 @@ import { PageShell } from "@/components/site-ui";
 import { projects, type Project } from "@/lib/site-data";
 
 export const Route = createFileRoute("/projects")({
-  head: () => ({ meta: [{ title: "Property Experience — GAK Group" }] }),
+  head: () => ({ meta: [{ title: "Property Experience — GAK Properties" }] }),
   component: Projects,
 });
 

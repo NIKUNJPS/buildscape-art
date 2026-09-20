@@ -1,4 +1,4 @@
-// Real GAK Group imagery (project renders, channel-partner logos, brand).
+// Real GAK Properties imagery (project renders, channel-partner logos, brand).
 import rajapushpaInfina from "@/assets/gak/proj-rajapushpa-infina.png";
 import rajapushpaPristinia from "@/assets/gak/proj-rajapushpa-pristinia.png";
 import rajapushpaProvinica from "@/assets/gak/proj-rajapushpa-provinica.png";

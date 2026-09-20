@@ -13,8 +13,8 @@ const BlueprintScene = lazy(() => import("@/components/BlueprintScene").then((m)
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "GAK Group — Strategic Real Estate Investment, Hyderabad" },
-      { name: "description", content: "GAK Group is a trusted wealth advisory firm specializing in strategic real estate investments in Hyderabad — residential, commercial, investment advisory and risk assessment." },
+      { title: "GAK Properties — Strategic Real Estate Investment, Hyderabad" },
+      { name: "description", content: "GAK Properties is a trusted wealth advisory firm specializing in strategic real estate investments in Hyderabad — residential, commercial, investment advisory and risk assessment." },
     ],
   }),
   component: Home,
@@ -56,7 +56,7 @@ function Home() {
         <div className="hero-layout">
           <div className="hero-content">
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="eyebrow">
-              GAK Group · Strategic Wealth Advisory · Hyderabad · Since 2015
+              GAK Properties · Strategic Wealth Advisory · Hyderabad · Since 2015
             </motion.p>
             <h1 className="hero-title">
               <motion.span initial={{ y: 90, opacity: 0, filter: "blur(12px)" }} animate={{ y: 0, opacity: 1, filter: "blur(0px)" }} transition={{ delay: 0.1, duration: 0.8 }}>
@@ -67,7 +67,7 @@ function Home() {
               </motion.span>
             </h1>
             <motion.p className="hero-strap body-large" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.48 }}>
-              <b>Your shortcut to smart real estate investment.</b> GAK Group is a trusted wealth advisory firm helping buyers and investors secure high-potential residential and commercial properties in Hyderabad.
+              <b>Your shortcut to smart real estate investment.</b> GAK Properties is a trusted wealth advisory firm helping buyers and investors secure high-potential residential and commercial properties in Hyderabad.
             </motion.p>
             <motion.div className="hero-actions" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
               <Button asChild size="lg" className="magnetic-btn h-13 rounded-none px-7 text-xs uppercase tracking-widest">
