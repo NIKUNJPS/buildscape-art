@@ -1,7 +1,9 @@
 import {
   Building2,
   CheckCircle2,
+  ClipboardList,
   Compass,
+  FileBarChart,
   Gem,
   Handshake,
   Home,
@@ -33,8 +35,8 @@ export const whoWeAre =
   "GAK Properties is a trusted wealth advisory firm specializing in strategic real estate investments. We provide residential and commercial real estate advisory services, property investment advisory, and real estate risk assessment — helping clients secure high-potential properties with confidence and long-term value.";
 
 export const aboutStats: Array<[number, string, string]> = [
-  [10, "+", "Years of Service"],
-  [800, "+", "Satisfied Customers"],
+  [12, "+", "Years of Service"],
+  [1200, "+", "Satisfied Customers"],
   [2500, "+", "Channel Partners"],
   [50, "+", "Projects"],
 ];
@@ -72,18 +74,18 @@ export type InvestBenefit = { icon: LucideIcon; title: string; text: string };
 export const investBenefits: InvestBenefit[] = [
   {
     icon: Sparkles,
-    title: "Thoughtful Design & Premium Lifestyle",
-    text: "Residential properties in Hyderabad balance modern architecture with comfortable living — a premium lifestyle with high-quality features and amenities at attractive price points, in configurations and sizes to suit every buyer, with strong value appreciation.",
+    title: "Luxury Living That Holds Value",
+    text: "Premium homes designed for modern lifestyles with strong resale and rental demand.",
   },
   {
     icon: Trees,
-    title: "Excellent Connectivity & Green Environment",
-    text: "Hyderabad is known for planned development, green surroundings and excellent connectivity — road networks, metro rail, railways and an international airport, with proximity to major IT parks and business districts adding immense value.",
+    title: "Strategic Locations = Higher Returns",
+    text: "Close to IT hubs, ORR, and growth corridors ensuring consistent appreciation.",
   },
   {
     icon: ShieldCheck,
-    title: "Well-Equipped Infrastructure & Security",
-    text: "Reliable power, continuous water, high-quality construction and thoughtfully planned layouts come as standard, with advanced security systems and surveillance ensuring safety for residents, businesses and investors.",
+    title: "Safe, Stable & Future-Ready Investment",
+    text: "Strong infrastructure, secure communities, and long-term development growth.",
   },
 ];
 
@@ -138,3 +140,25 @@ export const glance: Array<[string, string]> = [
 ];
 
 export const mapPin = MapPin;
+
+/* Direct contact — used by the home lead form and the chat/WhatsApp entry points. */
+export const contactPhone = { display: "+91 908908 0505", tel: "+919089080505", whatsapp: "919089080505" };
+
+export type ExclusiveMandate = { label: string; name: string; builder: string; description: string; rera: string; image: string };
+
+export const exclusiveMandate: ExclusiveMandate = {
+  label: "Current exclusive mandate",
+  name: "Green Space Marvel",
+  builder: "J-One Infra",
+  description: "Green Space Marvel is a thoughtfully planned residential community surrounded by greenery and peaceful open spaces.",
+  rera: "P02400008156",
+  image: P.greenSpace,
+};
+
+export type MarketInsight = { icon: LucideIcon; title: string; text: string };
+
+export const marketInsights: MarketInsight[] = [
+  { icon: FileBarChart, title: "Registrations", text: "We track monthly property registration data across Hyderabad to gauge real demand, not just listing activity." },
+  { icon: TrendingUp, title: "Pricing Trends & Inventory", text: "Corridor-by-corridor pricing movement and unsold inventory levels, so you know where value still exists." },
+  { icon: ClipboardList, title: "Major Land Transactions", text: "Large land deals signal where the next growth corridor is forming — we track them so you invest ahead of the curve." },
+];
