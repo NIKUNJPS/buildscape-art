@@ -12,7 +12,6 @@ import { growthStats, marketSource, marketStats, type MarketStat } from "@/lib/m
 import { insights } from "@/lib/insights-data";
 import { brand, partnerLogos, projectImages } from "@/lib/gak-images";
 import { marvel, marvelImages } from "@/lib/marvel-data";
-import heroTower from "@/assets/hero-tower.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -44,30 +43,38 @@ function Stat({ stat, className }: { stat: MarketStat; className: string }) {
   );
 }
 
-/* Hero side: the current exclusive mandate, presented as a live property card. */
-function HeroProperty() {
+/* Hero visual: the current exclusive mandate in an arched, gold-framed showcase. */
+function HeroShowcase() {
   return (
-    <motion.div className="hero-property" initial={{ opacity: 0, y: 40, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.35, duration: 1, ease: [0.22, 1, 0.36, 1] }}>
-      <Link to="/marvel" className="hero-property-card" aria-label={`Explore ${marvel.name} in 3D`}>
-        <img src={marvelImages.render} alt={`${marvel.name} twin towers at ${marvel.location}`} className="hero-property-img" />
-        <div className="hero-property-wash" />
-        <span className="hero-property-chip">Current exclusive mandate</span>
-        <div className="hero-property-meta">
-          <img src={marvelImages.logoLight} alt="Marvel" className="hero-property-logo" />
-          <p><MapPin /> {marvel.location}</p>
-          <div className="hero-property-row">
-            <span>3 BHK · 1890 – 2695 sq.ft</span>
-            <span>From ₹{marvel.otpPrice.toLocaleString("en-IN")}/sq.ft*</span>
-          </div>
-          <span className="hero-property-cta">Explore in 3D <Box /></span>
-        </div>
-      </Link>
-      <motion.div className="hero-property-float" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.1 }}>
-        <strong>43</strong>
-        <span>floors · 2 towers<br />4.4 acres</span>
+    <div className="hero-visual">
+      <motion.span className="hero-arch-frame" initial={{ opacity: 0, x: 18, y: -18 }} animate={{ opacity: 1, x: 0, y: 0 }} transition={{ delay: 0.6, duration: 1.1, ease: [0.22, 1, 0.36, 1] }} />
+      <motion.div className="hero-arch" initial={{ opacity: 0, y: 50, clipPath: "inset(100% 0 0 0 round 300px 300px 18px 18px)" }} animate={{ opacity: 1, y: 0, clipPath: "inset(0% 0 0 0 round 300px 300px 18px 18px)" }} transition={{ delay: 0.2, duration: 1.3, ease: [0.22, 1, 0.36, 1] }}>
+        <Link to="/marvel" aria-label={`Explore ${marvel.name} in 3D`}>
+          <img src={marvelImages.render} alt={`${marvel.name} twin towers at ${marvel.location}`} />
+          <span className="hero-arch-chip">Current exclusive mandate</span>
+        </Link>
       </motion.div>
-      <small className="hero-property-fine">*OTP basic rate. RERA No. {marvel.rera}</small>
-    </motion.div>
+
+      <motion.div className="hero-float hero-float--brand" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1, duration: 0.8 }}>
+        <img src={marvelImages.logoDark} alt="Marvel" />
+        <p><MapPin /> {marvel.location}</p>
+        <span>Premium 3 BHK · 1890 – 2695 sq.ft</span>
+      </motion.div>
+
+      <motion.div className="hero-float hero-float--stat" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2, duration: 0.8 }}>
+        <strong>43</strong>
+        <span>Floors<br />2 towers · 4.4 acres</span>
+      </motion.div>
+
+      <motion.div className="hero-float hero-float--price" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.4, duration: 0.8 }}>
+        <Link to="/marvel">
+          <small>From</small>
+          <strong>₹{marvel.otpPrice.toLocaleString("en-IN")}<em>/sq.ft*</em></strong>
+          <span>Explore in 3D <Box /></span>
+        </Link>
+      </motion.div>
+      <small className="hero-visual-fine">*OTP basic rate · RERA No. {marvel.rera}</small>
+    </div>
   );
 }
 
@@ -83,8 +90,7 @@ function Home() {
   return (
     <div className="home">
       <section className="hero-section">
-        <img src={heroTower} alt="Hyderabad skyline at golden hour" width={1920} height={1280} className="hero-image" />
-        <div className="hero-wash" />
+        <div className="hero-grid" aria-hidden="true" />
         <div className="hero-layout">
           <div className="hero-content">
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="eyebrow">
@@ -105,7 +111,7 @@ function Home() {
               <Button asChild size="lg" className="magnetic-btn h-13 rounded-none px-7 text-xs uppercase tracking-widest">
                 <Link to="/projects">Get investment options <MoveRight /></Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="h-13 rounded-none border-foreground/30 bg-background/10 px-7 text-xs uppercase tracking-widest backdrop-blur-md hover:bg-foreground hover:text-background">
+              <Button asChild size="lg" variant="outline" className="h-13 rounded-none px-7 text-xs uppercase tracking-widest">
                 <Link to="/contact">Book free consultation</Link>
               </Button>
             </motion.div>
@@ -125,9 +131,7 @@ function Home() {
             </motion.span>
           </div>
 
-          <div className="hero-stage hero-stage--property">
-            <HeroProperty />
-          </div>
+          <HeroShowcase />
         </div>
         <div className="hero-index">
           <span>17°23′ N</span>
@@ -213,10 +217,10 @@ function Home() {
               <Button asChild size="lg" className="magnetic-btn h-13 rounded-none px-7 text-xs uppercase tracking-widest">
                 <Link to="/marvel">Explore Marvel in 3D <Box /></Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="h-13 rounded-none border-foreground/30 px-7 text-xs uppercase tracking-widest">
+              <Button asChild size="lg" variant="outline" className="h-13 rounded-none px-7 text-xs uppercase tracking-widest">
                 <a href={marvel.brochure} download>Download brochure <Download /></a>
               </Button>
-              <Button asChild size="lg" variant="outline" className="h-13 rounded-none border-foreground/30 px-7 text-xs uppercase tracking-widest">
+              <Button asChild size="lg" variant="outline" className="h-13 rounded-none px-7 text-xs uppercase tracking-widest">
                 <Link to="/contact">Book a site visit <MapPinned /></Link>
               </Button>
             </div>

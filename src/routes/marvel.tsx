@@ -60,7 +60,7 @@ function Hero() {
           <Button asChild size="lg" className="marvel-btn h-13 rounded-none px-7 text-xs uppercase tracking-widest">
             <a href="#explore-3d">Explore in 3D <Box /></a>
           </Button>
-          <Button asChild size="lg" variant="outline" className="h-13 rounded-none border-foreground/35 bg-background/10 px-7 text-xs uppercase tracking-widest backdrop-blur-md hover:bg-foreground hover:text-background">
+          <Button asChild size="lg" variant="outline" className="h-13 rounded-none px-7 text-xs uppercase tracking-widest">
             <a href={marvel.brochure} download>Floor plans PDF <Download /></a>
           </Button>
         </motion.div>
@@ -376,7 +376,7 @@ function Gallery({ onExpand }: { onExpand: (src: string, alt: string) => void })
         </button>
       </Reveal>
       <Reveal delay={0.2} className="marvel-gallery-quote">
-        <img src={marvelImages.logoLight} alt="Marvel" />
+        <img src={marvelImages.logoDark} alt="Marvel" />
         <p>“A 1,35,000 sq.ft clubhouse, an eco-friendly floor concept and east &amp; west facing views that inspire.”</p>
         <span>Developed by {marvel.builder} · Marketed exclusively by GAK Properties</span>
       </Reveal>

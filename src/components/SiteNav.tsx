@@ -28,7 +28,7 @@ export function SiteNav() {
             </Link>
           ))}
         </nav>
-        <Button asChild variant="outline" className="hidden h-11 border-primary/45 bg-primary/5 px-5 text-xs uppercase tracking-widest text-foreground hover:bg-primary hover:text-primary-foreground sm:inline-flex">
+        <Button asChild variant="outline" className="hidden h-11 px-5 text-xs uppercase tracking-widest sm:inline-flex">
           <Link to="/contact">
             Talk to an advisor <ArrowRight />
           </Link>

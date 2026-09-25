@@ -3,7 +3,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUp, Facebook, Instagram, Linkedin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { navItems } from "@/lib/site-data";
+import { contactPhone, navItems } from "@/lib/site-data";
 import { brand } from "@/lib/gak-images";
 
 const socials: Array<[typeof Instagram, string]> = [
@@ -47,6 +47,8 @@ export function SiteFooter() {
         <div className="footer-contact">
           <span>Reach us</span>
           <p>Hyderabad, Telangana, India</p>
+          <a href={`tel:${contactPhone.tel}`} className="footer-contact-link">{contactPhone.display}</a>
+          <a href={`https://wa.me/${contactPhone.whatsapp}`} target="_blank" rel="noreferrer noopener" className="footer-contact-link">WhatsApp the desk</a>
           <p>Strategic Wealth Advisory Firm</p>
           <p className="footer-tagline-strong">With You Always, All Ways!</p>
         </div>

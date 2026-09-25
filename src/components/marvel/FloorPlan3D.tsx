@@ -65,7 +65,7 @@ function Slab({ unit }: { unit: MarvelUnit }) {
       {/* Copper scan line */}
       <mesh ref={scan} position={[0, SLAB_H / 2 + 0.012, 0]}>
         <boxGeometry args={[w * 1.02, 0.01, 0.025]} />
-        <meshBasicMaterial color="#e0936f" transparent opacity={0.8} toneMapped={false} />
+        <meshBasicMaterial color="#D9B862" transparent opacity={0.8} toneMapped={false} />
       </mesh>
       {/* Corner posts hint at the walls rising from the drawing */}
       {[
@@ -89,7 +89,7 @@ function Compass({ x, z }: { x: number; z: number }) {
     <group position={[x, SLAB_H / 2, z]}>
       <mesh rotation-x={-Math.PI / 2}>
         <ringGeometry args={[0.2, 0.235, 40]} />
-        <meshBasicMaterial color="#c27a5e" toneMapped={false} />
+        <meshBasicMaterial color="#C9A24B" toneMapped={false} />
       </mesh>
       {/* North arrow points to -z (north on the drawings) */}
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.001, -0.02]}>
@@ -123,12 +123,12 @@ export function FloorPlan3D({ unitId }: { unitId: string }) {
         <directionalLight position={[4, 8, 3]} intensity={2.2} castShadow shadow-mapSize={[1024, 1024]} />
         <Environment resolution={64}>
           <Lightformer intensity={2} color="#fff6ea" position={[0, 6, 4]} scale={[10, 4, 1]} />
-          <Lightformer intensity={2.4} color="#c27a5e" position={[-6, 2, 0]} rotation-y={Math.PI / 2} scale={[8, 2, 1]} />
+          <Lightformer intensity={2.4} color="#C9A24B" position={[-6, 2, 0]} rotation-y={Math.PI / 2} scale={[8, 2, 1]} />
         </Environment>
         <Suspense fallback={null}>
           <Slab key={unit.id} unit={unit} />
         </Suspense>
-        <gridHelper args={[14, 28, "#c27a5e", "#24384d"]} position={[0, -0.55, 0]} />
+        <gridHelper args={[14, 28, "#C9A24B", "#24384d"]} position={[0, -0.55, 0]} />
         <ContactShadows position={[0, -0.54, 0]} opacity={0.55} scale={10} blur={2.4} far={4} resolution={256} color="#02060c" />
         <OrbitControls makeDefault enablePan={false} enableDamping autoRotate={!reduced} autoRotateSpeed={0.45} minDistance={3.5} maxDistance={10} minPolarAngle={0.05} maxPolarAngle={1.35} />
       </Canvas>
