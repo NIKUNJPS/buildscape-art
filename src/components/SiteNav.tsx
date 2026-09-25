@@ -15,7 +15,7 @@ export function SiteNav() {
     <>
       <header className="site-nav">
         <BrandMark />
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-6 xl:flex 2xl:gap-8" aria-label="Main navigation">
           {navItems.map((item) => (
             <Link
               key={item.to}
@@ -33,7 +33,7 @@ export function SiteNav() {
             Talk to an advisor <ArrowRight />
           </Link>
         </Button>
-        <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu">
+        <Button variant="ghost" size="icon" className="xl:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu">
           <Menu />
         </Button>
       </header>

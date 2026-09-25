@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as InvestRouteImport } from './routes/invest'
 import { Route as MarketRouteImport } from './routes/market'
+import { Route as MarvelRouteImport } from './routes/marvel'
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as ProjectsRouteImport } from './routes/projects'
 
@@ -42,6 +43,11 @@ const MarketRoute = MarketRouteImport.update({
   path: '/market',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MarvelRoute = MarvelRouteImport.update({
+  id: '/marvel',
+  path: '/marvel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PartnersRoute = PartnersRouteImport.update({
   id: '/partners',
   path: '/partners',
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/invest': typeof InvestRoute
   '/market': typeof MarketRoute
+  '/marvel': typeof MarvelRoute
   '/partners': typeof PartnersRoute
   '/projects': typeof ProjectsRoute
 }
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/invest': typeof InvestRoute
   '/market': typeof MarketRoute
+  '/marvel': typeof MarvelRoute
   '/partners': typeof PartnersRoute
   '/projects': typeof ProjectsRoute
 }
@@ -78,6 +86,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/invest': typeof InvestRoute
   '/market': typeof MarketRoute
+  '/marvel': typeof MarvelRoute
   '/partners': typeof PartnersRoute
   '/projects': typeof ProjectsRoute
 }
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/invest'
     | '/market'
+    | '/marvel'
     | '/partners'
     | '/projects'
   fileRoutesByTo: FileRoutesByTo
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/invest'
     | '/market'
+    | '/marvel'
     | '/partners'
     | '/projects'
   id:
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/invest'
     | '/market'
+    | '/marvel'
     | '/partners'
     | '/projects'
   fileRoutesById: FileRoutesById
@@ -117,6 +129,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   InvestRoute: typeof InvestRoute
   MarketRoute: typeof MarketRoute
+  MarvelRoute: typeof MarvelRoute
   PartnersRoute: typeof PartnersRoute
   ProjectsRoute: typeof ProjectsRoute
 }
@@ -158,6 +171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/marvel': {
+      id: '/marvel'
+      path: '/marvel'
+      fullPath: '/marvel'
+      preLoaderRoute: typeof MarvelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/partners': {
       id: '/partners'
       path: '/partners'
@@ -181,6 +201,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   InvestRoute: InvestRoute,
   MarketRoute: MarketRoute,
+  MarvelRoute: MarvelRoute,
   PartnersRoute: PartnersRoute,
   ProjectsRoute: ProjectsRoute,
 }

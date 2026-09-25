@@ -1,11 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Check, Download, MapPinned, MoveRight, Send, TrendingUp } from "lucide-react";
+import { ArrowRight, Box, Download, MapPinned, MoveRight, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CounterStat, Reveal } from "@/components/site-ui";
-import { aboutStats, contactPhone, exclusiveMandate, investBenefits, marketInsights, projects, whoWeAre } from "@/lib/site-data";
+import { LeadForm } from "@/components/LeadForm";
+import { aboutStats, exclusiveMandate, investBenefits, marketInsights, projects, whoWeAre } from "@/lib/site-data";
 import { brand, partnerLogos, projectImages } from "@/lib/gak-images";
+import { marvel, marvelImages } from "@/lib/marvel-data";
 import heroTower from "@/assets/hero-tower.jpg";
 
 const BlueprintScene = lazy(() => import("@/components/BlueprintScene").then((m) => ({ default: m.BlueprintScene })));
@@ -36,35 +38,6 @@ function useIsDesktop() {
     return () => mq.removeEventListener("change", update);
   }, []);
   return desktop;
-}
-
-function LeadForm() {
-  const [sent, setSent] = useState(false);
-  return (
-    <div className="lead-form-wrap">
-      <form className="lead-form" onSubmit={(e) => { e.preventDefault(); setSent(true); }}>
-        <label><span>Name</span><input required name="name" placeholder="Your name" /></label>
-        <label><span>Contact number</span><input required name="phone" type="tel" placeholder="+91" /></label>
-        <label><span>Email</span><input required name="email" type="email" placeholder="you@email.com" /></label>
-        <label>
-          <span>What is the goal?</span>
-          <select name="goal" defaultValue="">
-            <option value="" disabled>Select one</option>
-            <option>A first or next home</option>
-            <option>Rental or monthly income</option>
-            <option>Long-term capital growth</option>
-          </select>
-        </label>
-        <Button size="lg" className="h-13 rounded-none px-7 text-xs uppercase tracking-widest" type="submit">
-          {sent ? <><Check /> Received</> : <>Get free consultation <Send /></>}
-        </Button>
-      </form>
-      <p className="lead-form-direct">
-        Prefer to talk now? <a href={`tel:${contactPhone.tel}`}>{contactPhone.display}</a> or{" "}
-        <a href={`https://wa.me/${contactPhone.whatsapp}`} target="_blank" rel="noreferrer noopener">WhatsApp the desk</a>.
-      </p>
-    </div>
-  );
 }
 
 function Home() {
@@ -192,21 +165,27 @@ function Home() {
       {/* Current exclusive mandate */}
       <section className="section-pad mandate-band">
         <div className="mandate-inner">
-          <div className="mandate-image">
-            <img src={exclusiveMandate.image} alt={exclusiveMandate.name} loading="lazy" />
-          </div>
+          <Link to="/marvel" className="mandate-image" aria-label="Explore Green Space Marvel">
+            <img src={exclusiveMandate.image} alt={`${exclusiveMandate.name} twin towers, ${marvel.location}`} loading="lazy" />
+            <span className="mandate-image-tag"><Box /> Explore in 3D</span>
+          </Link>
           <Reveal className="mandate-copy">
             <p className="eyebrow">{exclusiveMandate.label}</p>
-            <h2 className="section-title">{exclusiveMandate.name}</h2>
-            <p className="body-large">{exclusiveMandate.description}</p>
+            <img src={marvelImages.logoLight} alt="Marvel" className="mandate-logo" loading="lazy" />
+            <h2 className="section-title mandate-title">{exclusiveMandate.name}</h2>
+            <p className="body-large">{exclusiveMandate.description} Premium 3 BHK residences in twin 43-floor towers at {marvel.location}.</p>
             <div className="mandate-meta">
               <span className="mandate-rera">RERA No. {exclusiveMandate.rera}</span>
+              <span className="mandate-rera">3 BHK · 1890 – 2695 sq.ft</span>
             </div>
             <div className="mandate-actions">
-              <Button asChild size="lg" variant="outline" className="h-13 rounded-none border-foreground/30 px-7 text-xs uppercase tracking-widest">
-                <Link to="/contact">Download brochure <Download /></Link>
+              <Button asChild size="lg" className="magnetic-btn h-13 rounded-none px-7 text-xs uppercase tracking-widest">
+                <Link to="/marvel">Explore Marvel in 3D <Box /></Link>
               </Button>
-              <Button asChild size="lg" className="h-13 rounded-none px-7 text-xs uppercase tracking-widest">
+              <Button asChild size="lg" variant="outline" className="h-13 rounded-none border-foreground/30 px-7 text-xs uppercase tracking-widest">
+                <a href={marvel.brochure} download>Download brochure <Download /></a>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="h-13 rounded-none border-foreground/30 px-7 text-xs uppercase tracking-widest">
                 <Link to="/contact">Book a site visit <MapPinned /></Link>
               </Button>
             </div>

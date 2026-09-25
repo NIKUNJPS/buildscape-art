@@ -20,12 +20,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { projectImages } from "@/lib/gak-images";
+import { marvelImages } from "@/lib/marvel-data";
 
 export const navItems: Array<{ label: string; to: string }> = [
   { label: "Home", to: "/" },
   { label: "About", to: "/about" },
   { label: "Why Invest", to: "/invest" },
   { label: "Projects", to: "/projects" },
+  { label: "Marvel", to: "/marvel" },
   { label: "Locations", to: "/market" },
   { label: "Partners", to: "/partners" },
   { label: "Contact", to: "/contact" },
@@ -152,7 +154,7 @@ export const exclusiveMandate: ExclusiveMandate = {
   builder: "J-One Infra",
   description: "Green Space Marvel is a thoughtfully planned residential community surrounded by greenery and peaceful open spaces.",
   rera: "P02400008156",
-  image: P.greenSpace,
+  image: marvelImages.render,
 };
 
 export type MarketInsight = { icon: LucideIcon; title: string; text: string };
