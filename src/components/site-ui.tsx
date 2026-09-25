@@ -30,6 +30,28 @@ export function useCounter(value: number, suffix = "") {
   );
 }
 
+/* Count-up for display figures (Indian digit grouping, optional decimals). */
+export function CountUp({ value, decimals = 0 }: { value: number; decimals?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!inView) return;
+    let frame = 0;
+    let id = 0;
+    const total = 70;
+    const tick = () => {
+      frame += 1;
+      setN((1 - Math.pow(1 - frame / total, 3)) * value);
+      if (frame < total) id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [inView, value]);
+  const shown = decimals ? n.toFixed(decimals) : Math.round(n).toLocaleString("en-IN");
+  return <span ref={ref}>{shown}</span>;
+}
+
 export function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   return (
     <motion.div

@@ -1,16 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Box, Download, MapPinned, MoveRight, TrendingUp } from "lucide-react";
+import { ArrowRight, Box, Download, ExternalLink, MapPin, MapPinned, MoveRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CounterStat, Reveal } from "@/components/site-ui";
+import { CountUp, CounterStat, Reveal } from "@/components/site-ui";
+import { MarketChart } from "@/components/MarketChart";
+import { InsightCard } from "@/components/InsightCard";
 import { LeadForm } from "@/components/LeadForm";
-import { aboutStats, exclusiveMandate, investBenefits, marketInsights, projects, whoWeAre } from "@/lib/site-data";
+import { aboutStats, exclusiveMandate, investBenefits, projects, whoWeAre } from "@/lib/site-data";
+import { growthStats, marketSource, marketStats, type MarketStat } from "@/lib/market-data";
+import { insights } from "@/lib/insights-data";
 import { brand, partnerLogos, projectImages } from "@/lib/gak-images";
 import { marvel, marvelImages } from "@/lib/marvel-data";
 import heroTower from "@/assets/hero-tower.jpg";
-
-const BlueprintScene = lazy(() => import("@/components/BlueprintScene").then((m) => ({ default: m.BlueprintScene })));
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,21 +30,49 @@ const brandStatements = [
   "Real Estate. Strategic Thinking. Informed Decisions.",
 ];
 
-function useIsDesktop() {
-  const [desktop, setDesktop] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const update = () => setDesktop(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  return desktop;
+function Stat({ stat, className }: { stat: MarketStat; className: string }) {
+  return (
+    <div className={className}>
+      <strong>
+        {stat.prefix}
+        <CountUp value={stat.value} />
+        {stat.suffix}
+      </strong>
+      <span>{stat.label}</span>
+      <small>{stat.note}</small>
+    </div>
+  );
+}
+
+/* Hero side: the current exclusive mandate, presented as a live property card. */
+function HeroProperty() {
+  return (
+    <motion.div className="hero-property" initial={{ opacity: 0, y: 40, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.35, duration: 1, ease: [0.22, 1, 0.36, 1] }}>
+      <Link to="/marvel" className="hero-property-card" aria-label={`Explore ${marvel.name} in 3D`}>
+        <img src={marvelImages.render} alt={`${marvel.name} twin towers at ${marvel.location}`} className="hero-property-img" />
+        <div className="hero-property-wash" />
+        <span className="hero-property-chip">Current exclusive mandate</span>
+        <div className="hero-property-meta">
+          <img src={marvelImages.logoLight} alt="Marvel" className="hero-property-logo" />
+          <p><MapPin /> {marvel.location}</p>
+          <div className="hero-property-row">
+            <span>3 BHK · 1890 – 2695 sq.ft</span>
+            <span>From ₹{marvel.otpPrice.toLocaleString("en-IN")}/sq.ft*</span>
+          </div>
+          <span className="hero-property-cta">Explore in 3D <Box /></span>
+        </div>
+      </Link>
+      <motion.div className="hero-property-float" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.1 }}>
+        <strong>43</strong>
+        <span>floors · 2 towers<br />4.4 acres</span>
+      </motion.div>
+      <small className="hero-property-fine">*OTP basic rate. RERA No. {marvel.rera}</small>
+    </motion.div>
+  );
 }
 
 function Home() {
   const [statement, setStatement] = useState(0);
-  const desktop = useIsDesktop();
   const featured = projects.slice(0, 4);
 
   useEffect(() => {
@@ -95,16 +125,8 @@ function Home() {
             </motion.span>
           </div>
 
-          <div className="hero-stage">
-            {desktop ? (
-              <Suspense fallback={<div className="hero-stage-fallback" />}>
-                <BlueprintScene />
-              </Suspense>
-            ) : (
-              <div className="hero-stage-static">
-                <div className="hero-stage-glow" />
-              </div>
-            )}
+          <div className="hero-stage hero-stage--property">
+            <HeroProperty />
           </div>
         </div>
         <div className="hero-index">
@@ -156,9 +178,18 @@ function Home() {
             );
           })}
         </div>
+        <Reveal className="growth-strip">
+          <div className="growth-stats">
+            {growthStats.map((g) => <Stat key={g.label} stat={g} className="growth-stat" />)}
+          </div>
+          <div className="growth-chart">
+            <span>Avg. price, ₹/sq.ft · 2015 → 2026</span>
+            <MarketChart compact />
+          </div>
+        </Reveal>
         <div className="invest-teaser-more invest-teaser-more--split">
           <Link to="/invest" className="text-link">Read why Hyderabad <ArrowRight /></Link>
-          <span className="trend-chip"><TrendingUp /> Consistent capital appreciation</span>
+          <a href={marketSource.url} target="_blank" rel="noreferrer noopener" className="trend-chip">Source: {marketSource.label} <ExternalLink /></a>
         </div>
       </section>
 
@@ -191,6 +222,7 @@ function Home() {
             </div>
             <div className="mandate-builder">
               <span>Our builder</span>
+              {exclusiveMandate.builderLogo ? <img src={exclusiveMandate.builderLogo} alt={exclusiveMandate.builder} className="mandate-builder-logo" loading="lazy" /> : null}
               <strong>{exclusiveMandate.builder}</strong>
             </div>
           </Reveal>
@@ -223,34 +255,49 @@ function Home() {
         </div>
       </section>
 
-      {/* Market numbers teaser */}
+      {/* Market numbers */}
       <section className="section-pad market-teaser">
-        <Reveal className="market-teaser-inner">
-          <p className="eyebrow">Market intelligence</p>
-          <h2 className="section-title">Hyderabad real estate:<br />the numbers behind the market.</h2>
-          <p className="body-large">Stay informed with key insights into Hyderabad's residential and land market. We track registrations, pricing trends, inventory and major land transactions to help you understand the market.</p>
-          <Link to="/market" className="text-link">Explore Hyderabad locations <ArrowRight /></Link>
+        <div className="market-numbers">
+          <Reveal className="market-teaser-inner">
+            <p className="eyebrow">Market intelligence</p>
+            <h2 className="section-title">Hyderabad real estate:<br />the numbers behind the market.</h2>
+            <p className="body-large">Stay informed with key insights into Hyderabad's residential and land market. We track registrations, pricing trends, inventory and major land transactions to help you understand the market.</p>
+          </Reveal>
+          <div className="market-stat-grid">
+            {marketStats.map((m, i) => (
+              <Reveal key={m.label} delay={i * 0.07}>
+                <Stat stat={m} className="market-stat" />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+        <Reveal className="market-chart-card">
+          <div className="market-chart-head">
+            <div>
+              <p className="eyebrow">Average residential price · Hyderabad</p>
+              <h3>₹/sq.ft, H1 2015 – H1 2026</h3>
+            </div>
+            <span>Hover the line to read each half-year</span>
+          </div>
+          <MarketChart />
+          <div className="market-chart-foot">
+            <a href={marketSource.url} target="_blank" rel="noreferrer noopener">Source: {marketSource.label} <ExternalLink /></a>
+            <Link to="/insights/$slug" params={{ slug: "hyderabad-housing-market-h1-2026" }} className="text-link">Read our analysis <ArrowRight /></Link>
+          </div>
         </Reveal>
       </section>
 
-      {/* Insights */}
-      <section className="section-pad market-section">
+      {/* Insights (blog) */}
+      <section className="section-pad insights-section">
         <div className="section-head">
-          <div><p className="eyebrow">From the desk of GAK Properties</p><h2 className="section-title">Understand the<br /><em>market, before you invest.</em></h2></div>
-          <p className="section-intro">Three things we watch closely so your decision is backed by data, not guesswork.</p>
+          <div><p className="eyebrow">Insights · From the GAK desk</p><h2 className="section-title">Understand the<br /><em>market, before you invest.</em></h2></div>
+          <p className="section-intro">Market reports, buyer's guides and due-diligence checklists — so your decision is backed by data, not guesswork.</p>
         </div>
-        <div className="market-grid">
-          {marketInsights.map((m, i) => {
-            const Icon = m.icon;
-            return (
-              <Reveal key={m.title} delay={i * 0.08} className="market-card">
-                <span className="market-index">0{i + 1}</span>
-                <Icon />
-                <h3>{m.title}</h3>
-                <p>{m.text}</p>
-              </Reveal>
-            );
-          })}
+        <div className="insight-grid">
+          {insights.map((post, i) => <InsightCard key={post.slug} post={post} index={i} />)}
+        </div>
+        <div className="invest-teaser-more">
+          <Link to="/insights" className="text-link">All insights <ArrowRight /></Link>
         </div>
       </section>
 

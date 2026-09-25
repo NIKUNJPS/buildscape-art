@@ -1,9 +1,7 @@
 import {
   Building2,
   CheckCircle2,
-  ClipboardList,
   Compass,
-  FileBarChart,
   Gem,
   Handshake,
   Home,
@@ -134,7 +132,7 @@ export const glance: Array<[string, string]> = [
   ["Company", "GAK Properties"],
   ["Industry", "Real Estate & Wealth Advisory"],
   ["Founded", "2015"],
-  ["Experience", "10+ Years of Service"],
+  ["Experience", "12+ Years of Service"],
   ["Headquarters", "Hyderabad, Telangana, India"],
   ["Positioning", "Strategic Wealth Advisory Firm"],
   ["Primary market", "Hyderabad"],
@@ -146,7 +144,7 @@ export const mapPin = MapPin;
 /* Direct contact — used by the home lead form and the chat/WhatsApp entry points. */
 export const contactPhone = { display: "+91 908908 0505", tel: "+919089080505", whatsapp: "919089080505" };
 
-export type ExclusiveMandate = { label: string; name: string; builder: string; description: string; rera: string; image: string };
+export type ExclusiveMandate = { label: string; name: string; builder: string; builderLogo?: string; description: string; rera: string; image: string };
 
 export const exclusiveMandate: ExclusiveMandate = {
   label: "Current exclusive mandate",
@@ -156,11 +154,3 @@ export const exclusiveMandate: ExclusiveMandate = {
   rera: "P02400008156",
   image: marvelImages.render,
 };
-
-export type MarketInsight = { icon: LucideIcon; title: string; text: string };
-
-export const marketInsights: MarketInsight[] = [
-  { icon: FileBarChart, title: "Registrations", text: "We track monthly property registration data across Hyderabad to gauge real demand, not just listing activity." },
-  { icon: TrendingUp, title: "Pricing Trends & Inventory", text: "Corridor-by-corridor pricing movement and unsold inventory levels, so you know where value still exists." },
-  { icon: ClipboardList, title: "Major Land Transactions", text: "Large land deals signal where the next growth corridor is forming — we track them so you invest ahead of the curve." },
-];

@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from "react";
-import { AnimatePresence, motion, useInView, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { ArrowDown, Box, Building2, Compass, Download, Expand, Eye, Layers, Leaf, MapPin, MapPinned, Moon, Ruler, Sun, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Reveal } from "@/components/site-ui";
+import { CountUp, Reveal } from "@/components/site-ui";
 import { LeadForm } from "@/components/LeadForm";
 import { crore, inr, marvel, marvelFeatures, marvelHighlights, marvelImages, marvelPlans, marvelSizes, marvelUnits, siteFacts } from "@/lib/marvel-data";
 
@@ -25,27 +25,6 @@ function useMounted() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   return mounted;
-}
-
-function CountUp({ value, decimals = 0 }: { value: number; decimals?: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (!inView) return;
-    let frame = 0;
-    let id = 0;
-    const total = 70;
-    const tick = () => {
-      frame += 1;
-      setN((1 - Math.pow(1 - frame / total, 3)) * value);
-      if (frame < total) id = requestAnimationFrame(tick);
-    };
-    id = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(id);
-  }, [inView, value]);
-  const shown = decimals ? n.toFixed(decimals) : Math.round(n).toLocaleString("en-IN");
-  return <span ref={ref}>{shown}</span>;
 }
 
 /* ------------------------------------------------------------------ */

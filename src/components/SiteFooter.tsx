@@ -40,6 +40,9 @@ export function SiteFooter() {
               {item.label}
             </Link>
           ))}
+          <Link to="/insights" className="footer-nav-link" activeProps={{ className: "footer-nav-link footer-nav-link--active" }}>
+            Insights
+          </Link>
         </nav>
         <div className="footer-contact">
           <span>Reach us</span>
