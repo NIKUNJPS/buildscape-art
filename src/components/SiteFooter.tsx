@@ -1,10 +1,8 @@
 "use client";
 
 import { Link } from "@tanstack/react-router";
-import { ArrowUp, Facebook, Instagram, Linkedin } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { contactPhone, navItems } from "@/lib/site-data";
-import { brand } from "@/lib/gak-images";
+import { ArrowUp, Facebook, Instagram, Linkedin, MapPin, MessageCircle, Phone } from "lucide-react";
+import { contactPhone, navItems, office } from "@/lib/site-data";
 
 const socials: Array<[typeof Instagram, string]> = [
   [Instagram, "Instagram"],
@@ -17,14 +15,9 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-top">
         <div className="footer-brand">
-          <img src={brand.gakLogo} alt="GAK Properties" className="footer-logo" width={300} height={300} loading="lazy" />
-          <p className="footer-line">
-            Real Estate.
-            <br />
-            Strategic Thinking.
-            <br />
-            Informed Decisions.
-          </p>
+          <p className="footer-word">GAK <b>Properties</b></p>
+          <p className="footer-line">Real estate. Strategic thinking. Informed decisions.</p>
+          <p className="footer-tagline-strong">With You Always, All Ways!</p>
           <div className="footer-socials">
             {socials.map(([Icon, label]) => (
               <a href="#" key={label} aria-label={label} onClick={(e) => e.preventDefault()}>
@@ -35,40 +28,45 @@ export function SiteFooter() {
         </div>
         <nav className="footer-nav" aria-label="Footer navigation">
           <span>Explore</span>
-          {navItems.map((item) => (
-            <Link key={item.to} to={item.to} className="footer-nav-link" activeOptions={{ exact: item.to === "/" }} activeProps={{ className: "footer-nav-link footer-nav-link--active" }}>
-              {item.label}
+          <div className="footer-nav-grid">
+            {navItems.map((item) => (
+              <Link key={item.to} to={item.to} className="footer-nav-link" activeOptions={{ exact: item.to === "/" }} activeProps={{ className: "footer-nav-link footer-nav-link--active" }}>
+                {item.label}
+              </Link>
+            ))}
+            <Link to="/insights" className="footer-nav-link" activeProps={{ className: "footer-nav-link footer-nav-link--active" }}>
+              Insights
             </Link>
-          ))}
-          <Link to="/insights" className="footer-nav-link" activeProps={{ className: "footer-nav-link footer-nav-link--active" }}>
-            Insights
-          </Link>
+          </div>
         </nav>
         <div className="footer-contact">
           <span>Reach us</span>
-          <p>Hyderabad, Telangana, India</p>
-          <a href={`tel:${contactPhone.tel}`} className="footer-contact-link">{contactPhone.display}</a>
-          <a href={`https://wa.me/${contactPhone.whatsapp}`} target="_blank" rel="noreferrer noopener" className="footer-contact-link">WhatsApp the desk</a>
-          <p>Strategic Wealth Advisory Firm</p>
-          <p className="footer-tagline-strong">With You Always, All Ways!</p>
+          <a href={office.directions} target="_blank" rel="noreferrer noopener" className="footer-contact-row">
+            <MapPin />
+            <em>{office.short}</em>
+          </a>
+          <a href={`tel:${contactPhone.tel}`} className="footer-contact-row">
+            <Phone />
+            <em>{contactPhone.display}</em>
+          </a>
+          <a href={`https://wa.me/${contactPhone.whatsapp}`} target="_blank" rel="noreferrer noopener" className="footer-contact-row">
+            <MessageCircle />
+            <em>WhatsApp the desk</em>
+          </a>
         </div>
       </div>
-      <p className="footer-fine">
-        Property prices, availability, specifications and regulatory information may change. Buyers and investors should independently verify all relevant project, legal, financial and regulatory information before making a decision.
-      </p>
       <div className="footer-bottom">
-        <span>© 2026 GAK Properties. All rights reserved.</span>
+        <span>© 2026 GAK Properties · Hyderabad</span>
+        <span className="footer-fine">Prices, availability and specifications may change. Verify all project and regulatory details before investing.</span>
         <span className="footer-credit">
           Developed by{" "}
           <a href="https://www.avexiainnovations.com" target="_blank" rel="noreferrer noopener">
             Avexia Innovations Pvt Ltd
           </a>
         </span>
-        <Button asChild variant="ghost" size="icon">
-          <a href="#top" aria-label="Back to top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
-            <ArrowUp />
-          </a>
-        </Button>
+        <a href="#top" className="footer-top-btn" aria-label="Back to top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+          <ArrowUp />
+        </a>
       </div>
     </footer>
   );

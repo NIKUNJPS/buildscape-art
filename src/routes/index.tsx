@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Box, Download, ExternalLink, MapPin, MapPinned, MoveRight } from "lucide-react";
+import { ArrowRight, Box, ExternalLink, FileText, MapPin, MapPinned, MoveRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CountUp, CounterStat, Reveal } from "@/components/site-ui";
 import { MarketChart } from "@/components/MarketChart";
 import { InsightCard } from "@/components/InsightCard";
-import { LeadForm } from "@/components/LeadForm";
+import { EnquiryForm } from "@/components/EnquiryForm";
 import { aboutStats, exclusiveMandate, investBenefits, projects, whoWeAre } from "@/lib/site-data";
 import { growthStats, marketSource, marketStats, type MarketStat } from "@/lib/market-data";
 import { insights } from "@/lib/insights-data";
@@ -218,7 +218,7 @@ function Home() {
                 <Link to="/marvel">Explore Marvel in 3D <Box /></Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-13 rounded-none px-7 text-xs uppercase tracking-widest">
-                <a href={marvel.brochure} download>Download brochure <Download /></a>
+                <Link to="/marvel" hash="enquire">Request brochure <FileText /></Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-13 rounded-none px-7 text-xs uppercase tracking-widest">
                 <Link to="/contact">Book a site visit <MapPinned /></Link>
@@ -329,7 +329,7 @@ function Home() {
             <p className="eyebrow">Tell us your goal</p>
             <h2 className="section-title">Get matched with<br />the right property.</h2>
           </div>
-          <LeadForm />
+          <EnquiryForm variant="compact" cta="Get free consultation" />
         </Reveal>
       </section>
 

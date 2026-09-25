@@ -2,7 +2,6 @@
 import logoLight from "@/assets/marvel/marvel-logo-light.png";
 import logoDark from "@/assets/marvel/marvel-logo-dark.png";
 import render from "@/assets/marvel/marvel-render.webp";
-import poster from "@/assets/marvel/marvel-poster.webp";
 import masterPlan from "@/assets/marvel/master-plan.webp";
 import sitePlan from "@/assets/marvel/site-plan.webp";
 import towerPlan from "@/assets/marvel/tower-plan.webp";
@@ -19,14 +18,31 @@ import u07Iso from "@/assets/marvel/unit-07-iso.webp";
 import u02Plan from "@/assets/marvel/unit-02-plan.webp";
 import u02Iso from "@/assets/marvel/unit-02-iso.webp";
 
-export const marvelImages = { logoLight, logoDark, render, poster };
+import clubFacade1 from "@/assets/marvel/clubhouse/facade1.webp";
+import clubFacade2 from "@/assets/marvel/clubhouse/facade2.webp";
+import clubFront from "@/assets/marvel/clubhouse/view-front.webp";
+import clubRight from "@/assets/marvel/clubhouse/view-right.webp";
+import clubLeft from "@/assets/marvel/clubhouse/view-left.webp";
+import clubRear from "@/assets/marvel/clubhouse/view-rear.webp";
+import clubEntrance from "@/assets/marvel/clubhouse/view-entrance.webp";
+import clubCorner from "@/assets/marvel/clubhouse/view-corner.webp";
+import clubBridge from "@/assets/marvel/clubhouse/view-bridge.webp";
+import clubNight from "@/assets/marvel/clubhouse/view-night.webp";
+import planGround from "@/assets/marvel/clubhouse/plan-ground.webp";
+import planFirst from "@/assets/marvel/clubhouse/plan-first.webp";
+import planSecond from "@/assets/marvel/clubhouse/plan-second.webp";
+import planThird from "@/assets/marvel/clubhouse/plan-third.webp";
+import planFourth from "@/assets/marvel/clubhouse/plan-fourth.webp";
+import planFifth from "@/assets/marvel/clubhouse/plan-fifth.webp";
+import planTerrace from "@/assets/marvel/clubhouse/plan-terrace.webp";
+
+export const marvelImages = { logoLight, logoDark, render };
 
 export const marvel = {
   name: "Green Space Marvel",
   builder: "J-One Infra",
   location: "Puppalaguda, West Hyderabad",
   rera: "P02400008156",
-  brochure: "/marvel/marvel-floor-plans.pdf",
   otpPrice: 6999,
   clpPrice: 8499,
   floors: 43,
@@ -74,3 +90,30 @@ export const marvelPlans: Array<{ key: string; label: string; caption: string; s
 
 export const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 export const crore = (n: number) => `₹${(n / 1e7).toFixed(2)} Cr`;
+
+/* Clubhouse — proposed design (Atelier Design Consultants). Areas as marked on the drawings. */
+export const clubhouseViews: Array<{ src: string; label: string; w: number }> = [
+  { src: clubFacade1, label: "Façade at dusk", w: 2074 },
+  { src: clubFacade2, label: "Corner elevation", w: 2074 },
+  { src: clubFront, label: "Front view", w: 1125 },
+  { src: clubRight, label: "Right angle view", w: 925 },
+  { src: clubLeft, label: "Left angle view", w: 774 },
+  { src: clubRear, label: "Rear view", w: 757 },
+  { src: clubEntrance, label: "Entrance detail", w: 504 },
+  { src: clubCorner, label: "Corner detail", w: 676 },
+  { src: clubBridge, label: "Under-bridge view", w: 690 },
+  { src: clubNight, label: "Night view", w: 669 },
+];
+
+export type ClubFloor = { key: string; label: string; short: string; plan: string; amenities: string[] };
+
+// Top → bottom, the order the stack is drawn in.
+export const clubhouseFloors: ClubFloor[] = [
+  { key: "terrace", label: "Terrace", short: "T", plan: planTerrace, amenities: ["Infinity pool with sun deck", "Rooftop lounge & bar · 1,550 sq.ft", "Mini theatre · 1,590 sq.ft", "Open showers & changing"] },
+  { key: "fifth", label: "Fifth floor", short: "5", plan: planFifth, amenities: ["Indoor games · 1,280 sq.ft", "Snooker room · 475 sq.ft", "Cards room · 475 sq.ft", "Reception & waiting lounge", "8 guest rooms"] },
+  { key: "fourth", label: "Fourth floor", short: "4", plan: planFourth, amenities: ["Gym · 1,600 sq.ft", "Aerobics / Zumba · 380 sq.ft", "Yoga hall", "Salon", "Two jacuzzis", "Massage rooms, sauna & steam", "Lockers & changing"] },
+  { key: "third", label: "Third floor", short: "3", plan: planThird, amenities: ["Banquet hall · 2,220 sq.ft", "Pre-function lobby · 1,340 sq.ft", "Speciality restaurant · 1,220 sq.ft", "Banquet kitchen"] },
+  { key: "second", label: "Second floor", short: "2", plan: planSecond, amenities: ["Association office", "Conference room", "Wrap-around deck"] },
+  { key: "first", label: "First floor", short: "1", plan: planFirst, amenities: ["Multipurpose hall · 1,386 sq.ft", "Pre-function lobby · 525 sq.ft", "Kitchen · 658 sq.ft"] },
+  { key: "ground", label: "Ground floor", short: "G", plan: planGround, amenities: ["Supermarket · 1,383 sq.ft", "Day care · 1,072 sq.ft", "Entrance lobby & lifts"] },
+];

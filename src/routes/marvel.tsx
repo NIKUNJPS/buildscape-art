@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from "react";
 import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
-import { ArrowDown, Box, Building2, Compass, Download, Expand, Eye, Layers, Leaf, MapPin, MapPinned, Moon, Ruler, Sun, X } from "lucide-react";
+import { ArrowDown, Box, Building2, Compass, Expand, FileText, Image as ImageIcon, Layers, Leaf, MapPin, MapPinned, Moon, Ruler, Sun, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CountUp, Reveal } from "@/components/site-ui";
-import { LeadForm } from "@/components/LeadForm";
+import { EnquiryForm } from "@/components/EnquiryForm";
+import { Clubhouse } from "@/components/marvel/Clubhouse";
 import { crore, inr, marvel, marvelFeatures, marvelHighlights, marvelImages, marvelPlans, marvelSizes, marvelUnits, siteFacts } from "@/lib/marvel-data";
 
 const MarvelTowers = lazy(() => import("@/components/marvel/MarvelTowers").then((m) => ({ default: m.MarvelTowers })));
@@ -61,7 +62,7 @@ function Hero() {
             <a href="#explore-3d">Explore in 3D <Box /></a>
           </Button>
           <Button asChild size="lg" variant="outline" className="h-13 rounded-none px-7 text-xs uppercase tracking-widest">
-            <a href={marvel.brochure} download>Floor plans PDF <Download /></a>
+            <a href="#enquire">Request brochure <FileText /></a>
           </Button>
         </motion.div>
         <motion.div className="marvel-hero-badges" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }}>
@@ -236,7 +237,7 @@ function FloorPlans({ onExpand }: { onExpand: (src: string, alt: string) => void
           <p className="eyebrow marvel-eyebrow">02 · Floor plans</p>
           <h2 className="section-title">Your home,<br /><span className="marvel-copper">in three dimensions.</span></h2>
         </div>
-        <p className="section-intro">Every 3 BHK layout, east or west facing. Spin the plan in 3D, study the furnished isometric, or zoom into the architect's drawing.</p>
+        <p className="section-intro">Every 3 BHK layout, east or west facing, built as a 3D model from the architect's drawing — orbit it a full 360°, drop to a true top view, or zoom into the blueprint.</p>
       </div>
 
       <div className="marvel-plan-controls">
@@ -259,8 +260,8 @@ function FloorPlans({ onExpand }: { onExpand: (src: string, alt: string) => void
         <div>
           <p className="marvel-panel-label">View</p>
           <div className="marvel-seg">
-            <button type="button" className={view === "3d" ? "is-on" : ""} onClick={() => setView("3d")}><Box /> 3D</button>
-            <button type="button" className={view === "iso" ? "is-on" : ""} onClick={() => setView("iso")}><Eye /> Isometric</button>
+            <button type="button" className={view === "3d" ? "is-on" : ""} onClick={() => setView("3d")}><Box /> 3D model</button>
+            <button type="button" className={view === "iso" ? "is-on" : ""} onClick={() => setView("iso")}><ImageIcon /> Furnished render</button>
             <button type="button" className={view === "2d" ? "is-on" : ""} onClick={() => setView("2d")}><Ruler /> Blueprint</button>
           </div>
         </div>
@@ -281,7 +282,7 @@ function FloorPlans({ onExpand }: { onExpand: (src: string, alt: string) => void
           ) : (
             <ZoomImage src={unit.plan} alt={`Unit plan ${unit.id} — 3BHK ${unit.facing} facing, ${unit.size} sq.ft`} onExpand={() => onExpand(unit.plan, `Unit plan ${unit.id}`)} />
           )}
-          <span className="marvel-plan-tag">{view === "3d" ? "Drag to rotate · scroll to zoom" : view === "iso" ? "Move to tilt" : "Hover to magnify"}</span>
+          <span className="marvel-plan-tag">{view === "3d" ? "Drag to orbit 360° · scroll to zoom" : view === "iso" ? "Brochure render · move to tilt" : "Hover to magnify"}</span>
         </div>
 
         <aside className="marvel-panel marvel-unit-card">
@@ -315,7 +316,7 @@ function FloorPlans({ onExpand }: { onExpand: (src: string, alt: string) => void
             <Button asChild size="lg" className="marvel-btn h-12 w-full rounded-none text-xs uppercase tracking-widest">
               <a href="#enquire">Enquire about unit {unit.id} <MapPinned /></a>
             </Button>
-            <a href={marvel.brochure} download className="text-link">Download all floor plans <Download /></a>
+            <a href="#enquire" className="text-link">Get the complete floor-plan set <FileText /></a>
           </div>
         </aside>
       </div>
@@ -360,30 +361,6 @@ function MasterPlans({ onExpand }: { onExpand: (src: string, alt: string) => voi
   );
 }
 
-function Gallery({ onExpand }: { onExpand: (src: string, alt: string) => void }) {
-  return (
-    <section className="marvel-gallery">
-      <Reveal className="marvel-gallery-card marvel-gallery-card--tall">
-        <button type="button" onClick={() => onExpand(marvelImages.render, "Green Space Marvel — architectural render")}>
-          <img src={marvelImages.render} alt="Green Space Marvel architectural render with clubhouse" loading="lazy" />
-          <span>Twin towers &amp; clubhouse</span>
-        </button>
-      </Reveal>
-      <Reveal delay={0.1} className="marvel-gallery-card">
-        <button type="button" onClick={() => onExpand(marvelImages.poster, "Green Space Marvel — launch highlights")}>
-          <img src={marvelImages.poster} alt="Green Space Marvel launch highlights and pricing" loading="lazy" />
-          <span>Launch highlights</span>
-        </button>
-      </Reveal>
-      <Reveal delay={0.2} className="marvel-gallery-quote">
-        <img src={marvelImages.logoDark} alt="Marvel" />
-        <p>“A 1,35,000 sq.ft clubhouse, an eco-friendly floor concept and east &amp; west facing views that inspire.”</p>
-        <span>Developed by {marvel.builder} · Marketed exclusively by GAK Properties</span>
-      </Reveal>
-    </section>
-  );
-}
-
 function Lightbox({ item, onClose }: { item: { src: string; alt: string } | null; onClose: () => void }) {
   useEffect(() => {
     if (!item) return;
@@ -414,17 +391,18 @@ function MarvelPage() {
       <TowersExplorer />
       <FloorPlans onExpand={expand} />
       <MasterPlans onExpand={expand} />
-      <Gallery onExpand={expand} />
+      <Clubhouse onExpand={expand} />
 
       <section id="enquire" className="section-pad lead-band marvel-enquire">
         <Reveal className="lead-inner">
           <div className="lead-copy">
             <img src={marvelImages.logoDark} alt="Marvel" className="marvel-enquire-logo" />
-            <p className="eyebrow">Private preview · Site visits open</p>
-            <h2 className="section-title">Book your<br />Marvel site visit.</h2>
+            <p className="eyebrow">Brochure · Floor plans · Site visits</p>
+            <h2 className="section-title">Get the Marvel<br />brochure &amp; a private visit.</h2>
+            <p className="marvel-enquire-copy">Tell us what you'd like and our desk will send the complete brochure and floor-plan set, pricing and a site-visit slot — usually within the hour.</p>
             <p className="marvel-enquire-rera">RERA No. {marvel.rera} · {marvel.location}</p>
           </div>
-          <LeadForm cta="Book site visit" interest="Green Space Marvel" />
+          <EnquiryForm cta="Send my request" defaults={{ interest: "Green Space Marvel, Puppalaguda", request: "Brochure & floor plans" }} />
         </Reveal>
       </section>
 

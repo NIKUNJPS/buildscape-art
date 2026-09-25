@@ -144,6 +144,14 @@ export const mapPin = MapPin;
 /* Direct contact — used by the home lead form and the chat/WhatsApp entry points. */
 export const contactPhone = { display: "+91 908908 0505", tel: "+919089080505", whatsapp: "919089080505" };
 
+const officeQuery = "Aparna Green Apartments, Nanakramguda, Financial District, Hyderabad, Telangana 500008";
+export const office = {
+  lines: ["309, Aparna Green Apartments", "Opp. Golf View Apartments, Nanakramguda", "Financial District, Hyderabad", "Telangana 500008"],
+  short: "309, Aparna Green Apts, Nanakramguda, Financial District, Hyderabad 500008",
+  mapEmbed: `https://www.google.com/maps?q=${encodeURIComponent(officeQuery)}&z=16&output=embed`,
+  directions: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(officeQuery)}`,
+};
+
 export type ExclusiveMandate = { label: string; name: string; builder: string; builderLogo?: string; description: string; rera: string; image: string };
 
 export const exclusiveMandate: ExclusiveMandate = {

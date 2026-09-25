@@ -1,70 +1,82 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Building2, Check, Send } from "lucide-react";
+import { Clock3, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PageShell } from "@/components/site-ui";
+import { PageShell, Reveal } from "@/components/site-ui";
+import { EnquiryForm } from "@/components/EnquiryForm";
+import { contactPhone, office } from "@/lib/site-data";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({ meta: [{ title: "Contact — GAK Properties" }] }),
+  head: () => ({
+    meta: [
+      { title: "Contact — GAK Properties, Financial District, Hyderabad" },
+      { name: "description", content: `Talk to the GAK Properties desk — ${office.short}. Call ${contactPhone.display} or WhatsApp us.` },
+    ],
+  }),
   component: Contact,
 });
 
 function Contact() {
-  const [sent, setSent] = useState(false);
-
   return (
     <PageShell
       eyebrow="Begin a conversation"
-      title={<>What will we <em>build together?</em></>}
-      intro="Whether you are exploring a residential property or evaluating a real-estate opportunity, tell us where you are in the journey."
+      title={<>Let's find your <em>next address.</em></>}
+      intro="Tell us what you're looking for — a home, a rental yield or long-term growth — and our advisors will come back with verified options, pricing and a site-visit plan."
     >
-      <section className="section-pad contact-section contact-section--page">
-        <div className="contact-inner">
-          <div className="contact-copy">
-            <p className="eyebrow">Reach us</p>
-            <h2 className="section-title">Let’s talk<br />property.</h2>
-            <p className="body-large">Share your requirement and our team will respond with the right questions — grounded in clarity and strategic guidance.</p>
-            <div className="contact-address">
-              <span>Hyderabad · Telangana · India</span>
-              <span>Strategic Wealth Advisory Firm</span>
-              <span className="contact-tagline">With You Always, All Ways!</span>
+      <section className="section-pad contact-page">
+        <div className="contact-layout">
+          <Reveal className="contact-office theme-dark">
+            <p className="eyebrow">Visit our office</p>
+            <h2>GAK Properties</h2>
+            <address>
+              <MapPin />
+              <span>
+                {office.lines.map((l) => (
+                  <span key={l}>{l}</span>
+                ))}
+              </span>
+            </address>
+            <div className="contact-quick">
+              <a href={`tel:${contactPhone.tel}`} className="contact-quick-item">
+                <Phone />
+                <span><small>Call the desk</small>{contactPhone.display}</span>
+              </a>
+              <a href={`https://wa.me/${contactPhone.whatsapp}`} target="_blank" rel="noreferrer noopener" className="contact-quick-item">
+                <MessageCircle />
+                <span><small>WhatsApp</small>Chat with an advisor</span>
+              </a>
+              <div className="contact-quick-item">
+                <Clock3 />
+                <span><small>Site visits</small>By appointment</span>
+              </div>
             </div>
-          </div>
-          <form className="quote-form" onSubmit={(e) => { e.preventDefault(); setSent(true); }}>
-            <label><span>Name</span><input required name="name" placeholder="Your name" /></label>
-            <label>
-              <span>Interest</span>
-              <select name="type" defaultValue="">
-                <option value="" disabled>Select one</option>
-                <option>Apartment / Flat</option>
-                <option>Villa</option>
-                <option>Plot / Property</option>
-                <option>Real-estate investing</option>
-                <option>Wealth advisory</option>
-              </select>
-            </label>
-            <label>
-              <span>Location</span>
-              <select name="area" defaultValue="">
-                <option value="" disabled>Preferred area</option>
-                <option>Kokapet</option>
-                <option>Bachupally</option>
-                <option>Other Hyderabad</option>
-                <option>Undecided</option>
-              </select>
-            </label>
-            <label className="md:col-span-2"><span>Message</span><textarea required name="message" placeholder="Your requirement, budget range, timeline…" rows={4} /></label>
-            <Button size="lg" className="h-13 rounded-none px-7 text-xs uppercase tracking-widest md:col-span-2" type="submit">
-              {sent ? <><Check /> Enquiry received</> : <>Send enquiry <Send /></>}
+            <Button asChild size="lg" className="h-12 w-full rounded-none text-xs uppercase tracking-widest">
+              <a href={office.directions} target="_blank" rel="noreferrer noopener">Get directions <Navigation /></a>
             </Button>
-          </form>
-        </div>
+          </Reveal>
 
-        <div className="map-block map-block--page">
-          <div className="map-grid" />
-          <div className="map-river" />
-          <span className="map-pin"><i /><Building2 /></span>
-          <div className="map-label">GAK Properties<br /><small>Hyderabad, Telangana</small></div>
+          <Reveal delay={0.1} className="contact-form-col">
+            <p className="eyebrow">Send an enquiry</p>
+            <h2 className="contact-form-title">Tell us what you need.</h2>
+            <EnquiryForm />
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="contact-map" aria-label="GAK Properties office location">
+        <iframe
+          title="Map — GAK Properties, Aparna Green Apartments, Nanakramguda"
+          src={office.mapEmbed}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          allowFullScreen
+        />
+        <div className="contact-map-card">
+          <MapPin />
+          <div>
+            <strong>GAK Properties</strong>
+            <span>{office.short}</span>
+            <a href={office.directions} target="_blank" rel="noreferrer noopener">Open in Google Maps →</a>
+          </div>
         </div>
       </section>
     </PageShell>

@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { motion, useScroll, useSpring } from "motion/react";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { InsightCard } from "@/components/InsightCard";
-import { LeadForm } from "@/components/LeadForm";
+import { EnquiryForm } from "@/components/EnquiryForm";
 import { findInsight, formatDate, insights, type Block } from "@/lib/insights-data";
 
 export const Route = createFileRoute("/insights/$slug")({
@@ -105,7 +105,7 @@ function InsightPage() {
             <p className="eyebrow">Talk to the desk</p>
             <h2 className="section-title">Have a question<br />about this?</h2>
           </div>
-          <LeadForm cta="Ask an advisor" interest={post.title} />
+          <EnquiryForm variant="compact" cta="Ask an advisor" />
         </div>
       </section>
 
