@@ -86,7 +86,7 @@ export function SiteChat() {
                 <Building2 className="size-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-display text-sm font-semibold text-foreground">GAK Advisory Desk</p>
+                <p className="text-sm font-bold text-foreground">GAK Advisory Desk</p>
                 <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <span className="size-1.5 rounded-full bg-online shadow-[0_0_9px_var(--online)]" /> Online now
                 </p>

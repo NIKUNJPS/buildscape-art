@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { CounterStat, PageShell, Reveal } from "@/components/site-ui";
 import { aboutStats, approachSteps, commitments, focusAreas, glance, whoWeAre, whyGak } from "@/lib/site-data";
-import { brand } from "@/lib/gak-images";
+import { clubhouseViews } from "@/lib/marvel-data";
 
 export const Route = createFileRoute("/about")({
   head: () => ({ meta: [{ title: "About — GAK Properties" }] }),
@@ -28,7 +28,7 @@ function About() {
             <p className="body-large about-copy-sub">Driven by deep passion and commitment, GAK Properties guides every residential, commercial and investment decision with reliable, transparent transactions — delivering maximum trust and satisfaction to our clients.</p>
           </Reveal>
           <Reveal className="legacy-image-wrap">
-            <img src={brand.familyHome} alt="A family securing their new home with GAK Properties" width={1408} height={1008} loading="lazy" className="legacy-image" />
+            <img src={clubhouseViews[0]!.src} alt="The Green Space Marvel clubhouse at dusk — a GAK Properties exclusive mandate" width={2074} height={1383} loading="lazy" className="legacy-image" />
             <div className="image-label"><span>With You Always</span><small>All Ways!</small></div>
           </Reveal>
         </div>

@@ -44,7 +44,7 @@ export const aboutStats: Array<[number, string, string]> = [
 export type FocusArea = { icon: LucideIcon; num: string; title: string; text: string; className?: string };
 
 export const focusAreas: FocusArea[] = [
-  { icon: Building2, num: "01", title: "Real Estate Advisory", text: "Strategic guidance across residential and commercial real estate in Hyderabad's high-growth corridors.", className: "md:col-span-2" },
+  { icon: Building2, num: "01", title: "Real Estate Advisory", text: "Strategic guidance across residential and commercial real estate in Hyderabad's high-growth corridors." },
   { icon: Home, num: "02", title: "Apartments & Flats", text: "Premium residential apartments across the city's most sought-after gated communities." },
   { icon: Landmark, num: "03", title: "Villas", text: "Independent and gated villa living, thoughtfully designed for a premium lifestyle." },
   { icon: LandPlot, num: "04", title: "Plots & Commercial", text: "Land, plots and commercial spaces evaluated against your requirements and objectives." },

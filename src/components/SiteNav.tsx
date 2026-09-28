@@ -51,7 +51,7 @@ export function SiteNav() {
             </Button>
             {navItems.map((item, index) => (
               <motion.div key={item.to} initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: index * 0.05 }}>
-                <Link to={item.to} onClick={() => setMenuOpen(false)} className="font-display text-4xl uppercase text-foreground" activeProps={{ className: "font-display text-4xl uppercase text-primary" }} activeOptions={{ exact: item.to === "/" }}>
+                <Link to={item.to} onClick={() => setMenuOpen(false)} className="font-display text-4xl font-medium text-foreground" activeProps={{ className: "font-display text-4xl font-medium italic text-primary" }} activeOptions={{ exact: item.to === "/" }}>
                   {item.label}
                 </Link>
               </motion.div>

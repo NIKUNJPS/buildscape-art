@@ -121,7 +121,7 @@ export function EnquiryForm({
       <div className="enq-card enq-card--compact">
         <form className="enq-row" onSubmit={submit}>
           <label><span>Name</span><input required name="name" autoComplete="name" placeholder="Your name" value={f.name} onChange={(e) => set("name")(e.target.value)} /></label>
-          <label className={phoneError ? "has-error" : ""}><span>Contact number</span><input required name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" value={f.phone} onChange={(e) => { set("phone")(e.target.value); setPhoneError(""); }} /></label>
+          <label className={phoneError ? "has-error" : ""}><span>Contact number</span><input required name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91 mobile" value={f.phone} onChange={(e) => { set("phone")(e.target.value); setPhoneError(""); }} /></label>
           <label><span>Email</span><input name="email" type="email" autoComplete="email" placeholder="you@email.com" value={f.email} onChange={(e) => set("email")(e.target.value)} /></label>
           <label>
             <span>What is the goal?</span>
