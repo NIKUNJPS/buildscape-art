@@ -766,9 +766,7 @@ a.contact-quick-item:hover{color:var(--gold-ink)}
 .club-viewer{display:grid;grid-template-columns:1fr;gap:12px}
 .club-stage{position:relative;height:min(76vh,720px);min-height:380px;overflow:hidden;background:var(--navy)}
 .club-frame{position:absolute;inset:0;display:grid;place-items:center}
-.club-full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.club-backdrop{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) saturate(1.1) brightness(.7)}
-.club-detail-img{position:relative;width:auto;height:auto;max-height:86%;max-width:86%;object-fit:contain;box-shadow:0 40px 90px -30px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.2)}
+.club-full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%}
 .club-stage-wash{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(10,31,68,.78),transparent 38%)}
 .club-stage-meta{position:absolute;left:clamp(18px,3vw,34px);bottom:clamp(18px,3vw,30px);display:flex;flex-direction:column;gap:6px;color:#fff}
 .club-stage-meta span{color:var(--gold);font:600 11px var(--font-sans);letter-spacing:.2em}
@@ -857,7 +855,7 @@ a.contact-quick-item:hover{color:var(--gold-ink)}
 .mv-main .marvel-stage{height:min(74vh,700px)}
 .mv-main .marvel-plan-stage{height:min(66vh,600px)}
 .mv-main .club-floors{grid-template-columns:1.1fr 1fr}
-.mv-main .club-stage{height:min(62vh,560px)}
+.mv-main .club-stage{height:auto;min-height:0;aspect-ratio:16/8.6}
 .mv-main .marvel-stat-row{margin-top:30px}
 .mv-main .marvel-stat{padding:24px 18px}
 .mv-main .marvel-stat strong{font-size:clamp(2.1rem,3.4vw,3.4rem)}

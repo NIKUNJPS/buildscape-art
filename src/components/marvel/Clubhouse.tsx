@@ -50,15 +50,7 @@ export function Clubhouse({ onExpand }: { onExpand: (src: string, alt: string) =
               exit={{ opacity: 0 }}
               transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
             >
-              {view.w >= 1600 ? (
-                <img src={view.src} alt={`Marvel clubhouse — ${view.label}`} className="club-full" />
-              ) : (
-                <>
-                  {/* Detail shots are small: show them near native size over a soft backdrop */}
-                  <img src={view.src} alt="" aria-hidden="true" className="club-backdrop" />
-                  <img src={view.src} alt={`Marvel clubhouse — ${view.label}`} className="club-detail-img" style={{ maxWidth: `min(86%, ${Math.round(view.w * 1.45)}px)` }} />
-                </>
-              )}
+              <img src={view.src} alt={`Marvel clubhouse — ${view.label}`} className="club-full" />
             </motion.div>
           </AnimatePresence>
           <div className="club-stage-wash" />

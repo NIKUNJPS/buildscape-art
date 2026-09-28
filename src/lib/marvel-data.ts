@@ -93,17 +93,17 @@ export const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "curre
 export const crore = (n: number) => `₹${(n / 1e7).toFixed(2)} Cr`;
 
 /* Clubhouse — proposed design (Atelier Design Consultants). Areas as marked on the drawings. */
-export const clubhouseViews: Array<{ src: string; label: string; w: number }> = [
-  { src: clubFacade1, label: "Façade at dusk", w: 2074 },
-  { src: clubFacade2, label: "Corner elevation", w: 2074 },
-  { src: clubFront, label: "Front view", w: 1125 },
-  { src: clubRight, label: "Right angle view", w: 925 },
-  { src: clubLeft, label: "Left angle view", w: 774 },
-  { src: clubRear, label: "Rear view", w: 757 },
-  { src: clubEntrance, label: "Entrance detail", w: 504 },
-  { src: clubCorner, label: "Corner detail", w: 676 },
-  { src: clubBridge, label: "Under-bridge view", w: 690 },
-  { src: clubNight, label: "Night view", w: 669 },
+export const clubhouseViews: Array<{ src: string; label: string }> = [
+  { src: clubFacade1, label: "Façade at dusk" },
+  { src: clubFacade2, label: "Corner elevation" },
+  { src: clubFront, label: "Front view" },
+  { src: clubRight, label: "Right angle view" },
+  { src: clubLeft, label: "Left angle view" },
+  { src: clubRear, label: "Rear view" },
+  { src: clubEntrance, label: "Entrance detail" },
+  { src: clubCorner, label: "Corner detail" },
+  { src: clubBridge, label: "Under-bridge view" },
+  { src: clubNight, label: "Night view" },
 ];
 
 export type ClubFloor = { key: string; label: string; short: string; plan: string; amenities: string[] };
