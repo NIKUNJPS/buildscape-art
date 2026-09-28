@@ -1,12 +1,41 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useRef, useState, type MouseEvent } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
-import { ArrowDown, Box, Building2, Compass, Expand, FileText, Image as ImageIcon, Layers, Leaf, MapPin, MapPinned, Moon, Ruler, Sun, X } from "lucide-react";
+import {
+  ArrowRight,
+  BedDouble,
+  Box,
+  Building2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  Expand,
+  ExternalLink,
+  FileText,
+  Image as ImageIcon,
+  LandPlot,
+  Layers,
+  Leaf,
+  MapPin,
+  MapPinned,
+  MessageCircle,
+  Moon,
+  MousePointerClick,
+  Phone,
+  Ruler,
+  ShieldCheck,
+  Sun,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CountUp, Reveal } from "@/components/site-ui";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { Clubhouse } from "@/components/marvel/Clubhouse";
-import { crore, inr, marvel, marvelFeatures, marvelHighlights, marvelImages, marvelPlans, marvelSizes, marvelUnits, siteFacts } from "@/lib/marvel-data";
+import { FloorExplorer } from "@/components/marvel/FloorExplorer";
+import { contactPhone, projects } from "@/lib/site-data";
+import { clubhouseFloors, crore, heroSlides, inr, marvel, marvelFeatures, marvelHighlights, marvelImages, marvelPlans, marvelSizes, marvelUnits, siteFacts, TYPICAL_TOP } from "@/lib/marvel-data";
 
 const MarvelTowers = lazy(() => import("@/components/marvel/MarvelTowers").then((m) => ({ default: m.MarvelTowers })));
 const FloorPlan3D = lazy(() => import("@/components/marvel/FloorPlan3D").then((m) => ({ default: m.FloorPlan3D })));
@@ -15,12 +44,27 @@ export const Route = createFileRoute("/marvel")({
   head: () => ({
     meta: [
       { title: "Green Space Marvel, Puppalaguda — Twin 43-Floor Towers | GAK Properties" },
-      { name: "description", content: "Explore Green Space Marvel by J-One Infra in 3D — premium 3 BHK residences (1890–2695 sq.ft) in twin 43-floor towers on 4.4 acres at Puppalaguda, West Hyderabad. Exclusive mandate by GAK Properties." },
+      { name: "description", content: "Explore Green Space Marvel in 3D — premium 3 BHK residences (1890–2695 sq.ft) in twin 43-floor towers on 4.44 acres at Puppalaguda, West Hyderabad. Step inside any floor, pick a home and walk around it in 3D. Exclusive mandate by GAK Properties." },
       { property: "og:image", content: marvelImages.render },
     ],
   }),
   component: MarvelPage,
 });
+
+const mapQuery = "Green Space Marvel, Puppalaguda, Manikonda, Hyderabad";
+const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=15&output=embed`;
+const mapDirections = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQuery)}`;
+
+const MENU = [
+  { id: "overview", label: "Overview" },
+  { id: "explore-3d", label: "3D Towers" },
+  { id: "floor-plans", label: "Floor Plans" },
+  { id: "master-plan", label: "Master Plan" },
+  { id: "clubhouse", label: "Clubhouse" },
+  { id: "specifications", label: "Specifications" },
+  { id: "location", label: "Location" },
+  { id: "details", label: "Details" },
+];
 
 function useMounted() {
   const [mounted, setMounted] = useState(false);
@@ -28,21 +72,40 @@ function useMounted() {
   return mounted;
 }
 
-/* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ hero carousel */
 
-function Hero() {
+function HeroCarousel() {
   const ref = useRef<HTMLElement>(null);
+  const [slide, setSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = heroSlides.length;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const imgY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
-  const imgScale = useTransform(scrollYProgress, [0, 1], [1.08, 1.22]);
+  const imgY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
   const copyY = useTransform(scrollYProgress, [0, 1], [0, -120]);
   const copyOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  const go = useCallback((d: number) => setSlide((s) => (s + d + count) % count), [count]);
+
+  useEffect(() => {
+    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setTimeout(() => go(1), 6500);
+    return () => window.clearTimeout(id);
+  }, [slide, paused, go]);
+
+  const s = heroSlides[slide]!;
 
   return (
-    <section ref={ref} className="marvel-hero">
-      <motion.img src={marvelImages.render} alt="Green Space Marvel twin towers at dusk, Puppalaguda" className="marvel-hero-img" style={{ y: imgY, scale: imgScale }} />
-      <div className="marvel-hero-wash" />
+    <section ref={ref} className="mv-hero" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="carousel" aria-label="Green Space Marvel gallery">
+      <motion.div className="mv-hero-slides" style={{ y: imgY }}>
+        <AnimatePresence initial={false}>
+          <motion.div key={s.src} className={`mv-slide mv-slide--${s.fit}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.1, ease: "easeInOut" }}>
+            {s.fit !== "cover" ? <img src={s.src} alt="" aria-hidden="true" className="mv-slide-backdrop" /> : null}
+            <img src={s.src} alt={s.label} className="mv-slide-img" />
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
+      <div className="mv-hero-wash" />
       <div className="marvel-hero-grid" />
+
       <motion.div className="marvel-hero-copy" style={{ y: copyY, opacity: copyOpacity }}>
         <motion.p className="eyebrow" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
           GAK Properties · Current exclusive mandate
@@ -55,11 +118,11 @@ function Hero() {
           <motion.span className="marvel-copper" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1.05, duration: 0.8 }}>at Puppalaguda.</motion.span>
         </h1>
         <motion.p className="marvel-hero-sub" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.25 }}>
-          Premium 3 BHK residences in West Hyderabad — twin 43-floor towers by {marvel.builder}, on 4.4 landscaped acres.
+          Premium 3 BHK residences in West Hyderabad — twin 43-floor towers on 4.4 landscaped acres.
         </motion.p>
         <motion.div className="marvel-hero-actions" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.4 }}>
           <Button asChild size="lg" className="marvel-btn h-13 rounded-none px-7 text-xs uppercase tracking-widest">
-            <a href="#explore-3d">Explore in 3D <Box /></a>
+            <a href="#explore-3d">Step inside in 3D <Box /></a>
           </Button>
           <Button asChild size="lg" variant="outline" className="h-13 rounded-none px-7 text-xs uppercase tracking-widest">
             <a href="#enquire">Request brochure <FileText /></a>
@@ -70,17 +133,123 @@ function Hero() {
           <span><MapPin /> {marvel.location}</span>
         </motion.div>
       </motion.div>
-      <motion.a href="#highlights" className="marvel-scroll" aria-label="Scroll to highlights" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 }}>
-        <span>Scroll</span>
-        <ArrowDown />
-      </motion.a>
+
+      {/* Carousel controls — arrows top-right, progress + caption bottom */}
+      <div className="mv-hero-arrows">
+        <button type="button" onClick={() => go(-1)} aria-label="Previous slide"><ChevronLeft /></button>
+        <button type="button" onClick={() => go(1)} aria-label="Next slide"><ChevronRight /></button>
+      </div>
+      <div className="mv-hero-foot">
+        <AnimatePresence mode="wait">
+          <motion.p key={s.label} className="mv-hero-caption" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+            <span>{String(slide + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span> {s.label}
+          </motion.p>
+        </AnimatePresence>
+        <div className="mv-hero-bars" role="tablist">
+          {heroSlides.map((h, i) => (
+            <button key={h.src} type="button" role="tab" aria-selected={i === slide} aria-label={h.label} onClick={() => setSlide(i)} className={i === slide ? "is-on" : i < slide ? "is-done" : ""}>
+              <i key={i === slide ? `${slide}-${paused}` : undefined} className={paused ? "is-paused" : ""} />
+            </button>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
 
-function Highlights() {
+/* ------------------------------------------------------------------ sticky project menu */
+
+function ProjectMenu() {
+  const [active, setActive] = useState(MENU[0]!.id);
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const els = MENU.map((m) => document.getElementById(m.id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (vis[0]) setActive(vis[0].target.id);
+      },
+      { rootMargin: "-160px 0px -55% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    bar.current?.querySelector(".is-on")?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  }, [active]);
   return (
-    <section id="highlights" className="marvel-highlights">
+    <nav className="mv-menu" aria-label="Project sections">
+      <div className="mv-menu-track" ref={bar}>
+        {MENU.map((m) => (
+          <a key={m.id} href={`#${m.id}`} className={active === m.id ? "is-on" : ""}>
+            {m.label}
+          </a>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+/* ------------------------------------------------------------------ sidebar project card */
+
+function ProjectCard() {
+  const from = marvelSizes[0]! * marvel.otpPrice;
+  const configs: Array<[ReactNode, string, string]> = [
+    [<Building2 key="t" />, "Project type", "Residential apartments"],
+    [<BedDouble key="b" />, "Bedrooms", "3 BHK"],
+    [<LandPlot key="l" />, "Development size", "4.44 acres"],
+    [<Layers key="f" />, "Towers", "2 × 43 floors"],
+  ];
+  return (
+    <div className="mv-card">
+      <div className="mv-card-head">
+        <img src={marvelImages.logoDark} alt="Marvel" />
+        <h2>{marvel.name}</h2>
+        <p><MapPin /> {marvel.location}</p>
+        <span className="mv-card-rera"><ShieldCheck /> TS-RERA · {marvel.rera}</span>
+      </div>
+      <ul className="mv-card-configs">
+        {configs.map(([icon, k, v]) => (
+          <li key={k}>
+            {icon}
+            <div><small>{k}</small><strong>{v}</strong></div>
+          </li>
+        ))}
+      </ul>
+      <div className="mv-card-price">
+        <small>Starting from</small>
+        <strong>{crore(from)}<em> onwards*</em></strong>
+        <span>₹{marvel.otpPrice.toLocaleString("en-IN")}/sq.ft OTP · ₹{marvel.clpPrice.toLocaleString("en-IN")}/sq.ft CLP</span>
+      </div>
+      <div className="mv-card-actions">
+        <a href="#enquire"><FileText /> Brochure</a>
+        <a href={`tel:${contactPhone.tel}`}><Phone /> Call</a>
+        <a href={`https://wa.me/${contactPhone.whatsapp}`} target="_blank" rel="noreferrer noopener"><MessageCircle /> WhatsApp</a>
+        <a href="#location"><MapPinned /> Location</a>
+      </div>
+      <div className="mv-card-form">
+        <p className="mv-card-form-title">Request a callback</p>
+        <EnquiryForm variant="side" cta="Request callback" defaults={{ interest: "Green Space Marvel, Puppalaguda", request: "Call back" }} />
+      </div>
+      <p className="mv-card-fine">*Basic cost of the 1,890 sq.ft home at the OTP rate; excludes GST, registration and other charges.</p>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ overview */
+
+function Overview() {
+  return (
+    <section id="overview" className="mv-sec">
+      <div className="mv-sec-head">
+        <p className="eyebrow marvel-eyebrow">About the project</p>
+        <h2>Twin towers, <span className="marvel-copper">4.4 landscaped acres.</span></h2>
+      </div>
+      <Reveal>
+        <p className="mv-lead">
+          Green Space Marvel rises 43 floors in two towers at Puppalaguda, on the Manikonda side of West Hyderabad — a thoughtfully planned residential community surrounded by greenery and peaceful open space. Every home is a 3 BHK of 1,890, 2,235 or 2,695 sq.ft, east or west facing, with ten homes arranged around a central lobby core on each typical floor, and a sculpted clubhouse of banquet, wellness, games, guest rooms and a rooftop infinity pool.
+        </p>
+      </Reveal>
       <div className="marvel-stat-row">
         {marvelHighlights.map((h, i) => (
           <Reveal key={h.label} delay={i * 0.08} className="marvel-stat">
@@ -104,6 +273,8 @@ function Highlights() {
   );
 }
 
+/* ------------------------------------------------------------------ 3D towers → floor → home */
+
 function TowersExplorer() {
   const mounted = useMounted();
   const [floor, setFloor] = useState(27);
@@ -111,12 +282,20 @@ function TowersExplorer() {
   const [focus, setFocus] = useState(false);
   const [dusk, setDusk] = useState(false);
   const [built, setBuilt] = useState(false);
-  const typical = floor <= 39;
+  const [zoomNonce, setZoomNonce] = useState(0);
+  const [plateOpen, setPlateOpen] = useState(false);
+  const openTimer = useRef(0);
+  const typical = floor <= TYPICAL_TOP;
 
-  const pickFloor = (f: number) => {
+  const stepInside = (t: 0 | 1, f: number) => {
+    setTower(t);
     setFloor(f);
     setFocus(true);
+    setZoomNonce((n) => n + 1);
+    window.clearTimeout(openTimer.current);
+    openTimer.current = window.setTimeout(() => setPlateOpen(true), 1150);
   };
+  useEffect(() => () => window.clearTimeout(openTimer.current), []);
 
   return (
     <section id="explore-3d" className="marvel-explorer">
@@ -125,21 +304,21 @@ function TowersExplorer() {
           <p className="eyebrow marvel-eyebrow">01 · The towers in 3D</p>
           <h2 className="section-title">Two towers.<br /><span className="marvel-copper">Forty-three floors.</span></h2>
         </div>
-        <p className="section-intro">Watch Marvel rise floor by floor, then drag to orbit, scroll to zoom, and pick any floor in Block A or Block B to see where your home sits in the skyline.</p>
+        <p className="section-intro">Watch Marvel rise floor by floor. Hover the towers to scan the floors, then click any floor — the camera flies in and the floor opens with all ten homes. Pick one to walk around it in 3D.</p>
       </div>
 
       <div className="marvel-explorer-grid">
         <div className="marvel-stage">
           {mounted ? (
             <Suspense fallback={<div className="marvel-stage-loading">Loading 3D model…</div>}>
-              <MarvelTowers floor={floor} tower={tower} focus={focus} dusk={dusk} onBuilt={() => setBuilt(true)} />
+              <MarvelTowers floor={floor} tower={tower} focus={focus} dusk={dusk} zoomNonce={zoomNonce} paused={plateOpen} onBuilt={() => setBuilt(true)} onPickFloor={stepInside} />
             </Suspense>
           ) : (
             <div className="marvel-stage-loading">Loading 3D model…</div>
           )}
           <div className="marvel-stage-hud">
             <span className={built ? "is-done" : ""}>{built ? "Structure complete · 43 floors" : "Rising floor by floor…"}</span>
-            <span>Drag to orbit · Scroll to zoom</span>
+            <span>{built ? <><MousePointerClick /> Click any floor to step inside</> : "Drag to orbit · Scroll to zoom"}</span>
           </div>
           <div className="marvel-stage-toggles">
             <button type="button" className={!dusk ? "is-on" : ""} onClick={() => setDusk(false)} aria-pressed={!dusk}><Sun /> Day</button>
@@ -147,38 +326,52 @@ function TowersExplorer() {
           </div>
         </div>
 
-        <aside className="marvel-panel">
-          <p className="marvel-panel-label">Select tower</p>
-          <div className="marvel-seg">
-            {(["Block A", "Block B"] as const).map((b, i) => (
-              <button key={b} type="button" className={tower === i ? "is-on" : ""} onClick={() => { setTower(i as 0 | 1); setFocus(true); }}>{b}</button>
-            ))}
-          </div>
-
-          <p className="marvel-panel-label">Select floor</p>
-          <div className="marvel-floor-readout">
-            <strong>{String(floor).padStart(2, "0")}</strong>
-            <div>
-              <span>{typical ? "Typical floor" : "Upper floor"}</span>
-              <small>≈ {Math.round(floor * marvel.floorHeightM)} m above ground level</small>
+        <aside className="marvel-panel mv-tower-panel">
+          <div className="mv-tower-col">
+            <p className="marvel-panel-label">Select tower</p>
+            <div className="marvel-seg">
+              {(["Block A", "Block B"] as const).map((b, i) => (
+                <button key={b} type="button" className={tower === i ? "is-on" : ""} onClick={() => { setTower(i as 0 | 1); setFocus(true); }}>{b}</button>
+              ))}
             </div>
+            <p className="marvel-panel-label">Select floor</p>
+            <div className="marvel-floor-readout">
+              <strong>{String(floor).padStart(2, "0")}</strong>
+              <div>
+                <span>{typical ? "Typical floor" : "Crown floor"}</span>
+                <small>≈ {Math.round(floor * marvel.floorHeightM)} m above ground level</small>
+              </div>
+            </div>
+            <input className="marvel-range" type="range" min={1} max={marvel.floors} value={floor} onChange={(e) => { setFloor(Number(e.target.value)); setFocus(true); }} aria-label="Floor" />
+            <div className="marvel-range-scale"><span>1</span><span>22</span><span>43</span></div>
           </div>
-          <input className="marvel-range" type="range" min={1} max={marvel.floors} value={floor} onChange={(e) => pickFloor(Number(e.target.value))} aria-label="Floor" />
-          <div className="marvel-range-scale"><span>1</span><span>22</span><span>43</span></div>
-
-          <div className="marvel-panel-note">
-            {typical ? (
-              <p><b>10 homes on this floor</b> arranged around a central lobby core — east and west facing 3 BHK layouts from 1890 to 2695 sq.ft.</p>
-            ) : (
-              <p><b>Upper floors 40 – 43.</b> Layouts for the crown floors are shared on request — speak to the GAK desk.</p>
-            )}
-          </div>
-          <div className="marvel-panel-actions">
-            <a href="#floor-plans" className="text-link">See the floor plans <Layers /></a>
-            {focus ? <button type="button" className="marvel-reset" onClick={() => setFocus(false)}>Full view</button> : null}
+          <div className="mv-tower-col">
+            <div className="marvel-panel-note">
+              {typical ? (
+                <p><b>10 homes on this floor</b> around a central lobby core — east and west facing 3 BHK layouts from 1,890 to 2,695 sq.ft.</p>
+              ) : (
+                <p><b>Crown floors 40 – 43.</b> Layouts for the top floors are shared on request — speak to the GAK desk.</p>
+              )}
+            </div>
+            <Button type="button" size="lg" className="marvel-btn mv-step-btn h-12 w-full rounded-none text-xs uppercase tracking-widest" onClick={() => stepInside(tower, floor)}>
+              Step inside floor {floor} <ArrowRight />
+            </Button>
+            <div className="marvel-panel-actions">
+              <a href="#floor-plans" className="text-link">All floor plans <Layers /></a>
+              {focus ? <button type="button" className="marvel-reset" onClick={() => setFocus(false)}>Full view</button> : null}
+            </div>
           </div>
         </aside>
       </div>
+
+      {mounted
+        ? createPortal(
+            <AnimatePresence>
+              {plateOpen ? <FloorExplorer key="fx" tower={tower} floor={floor} onClose={() => setPlateOpen(false)} onFloorChange={(f) => setFloor(f)} /> : null}
+            </AnimatePresence>,
+            document.body,
+          )
+        : null}
     </section>
   );
 }
@@ -287,37 +480,41 @@ function FloorPlans({ onExpand }: { onExpand: (src: string, alt: string) => void
 
         <aside className="marvel-panel marvel-unit-card">
           <AnimatePresence mode="wait">
-            <motion.div key={unit.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.3 }}>
-              <p className="marvel-panel-label">Typical floor · Unit plan {unit.id}</p>
-              <h3 className="marvel-unit-title">3 BHK <span>· {unit.facing} facing</span></h3>
-              <p className="marvel-unit-size"><CountUp key={unit.size} value={unit.size} /> <small>sq.ft SBUA</small></p>
-              <ul className="marvel-unit-specs">
-                <li><span>Blocks</span>A &amp; B</li>
-                <li><span>Floors</span>1 – 39 (typical)</li>
-                <li><span>Unit no.</span>{unit.id} on every typical floor</li>
-              </ul>
-              <div className="marvel-price">
-                <div className="marvel-price-otp">
-                  <span>OTP · ₹{marvel.otpPrice.toLocaleString("en-IN")}/sq.ft</span>
-                  <strong>{crore(otp)}</strong>
-                  <small>{inr(otp)}</small>
+            <motion.div key={unit.id} className="mv-unit-grid" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.3 }}>
+              <div>
+                <p className="marvel-panel-label">Typical floor · Unit plan {unit.id}</p>
+                <h3 className="marvel-unit-title">3 BHK <span>· {unit.facing} facing</span></h3>
+                <p className="marvel-unit-size"><CountUp key={unit.size} value={unit.size} /> <small>sq.ft SBUA</small></p>
+                <ul className="marvel-unit-specs">
+                  <li><span>Blocks</span>A &amp; B</li>
+                  <li><span>Floors</span>1 – 39 (typical)</li>
+                  <li><span>Unit no.</span>{unit.id} on every typical floor</li>
+                </ul>
+              </div>
+              <div>
+                <div className="marvel-price">
+                  <div className="marvel-price-otp">
+                    <span>OTP · ₹{marvel.otpPrice.toLocaleString("en-IN")}/sq.ft</span>
+                    <strong>{crore(otp)}</strong>
+                    <small>{inr(otp)}</small>
+                  </div>
+                  <div className="marvel-price-clp">
+                    <span>CLP · ₹{marvel.clpPrice.toLocaleString("en-IN")}/sq.ft</span>
+                    <strong>{crore(clp)}</strong>
+                    <small>{inr(clp)}</small>
+                  </div>
                 </div>
-                <div className="marvel-price-clp">
-                  <span>CLP · ₹{marvel.clpPrice.toLocaleString("en-IN")}/sq.ft</span>
-                  <strong>{crore(clp)}</strong>
-                  <small>{inr(clp)}</small>
+                <p className="marvel-save">Save <b>{inr(clp - otp)}</b> with the one-time payment plan.</p>
+                <p className="marvel-fine">Indicative basic cost (SBUA × rate). Excludes GST, registration, parking, amenities and other charges. Subject to change — confirm with the GAK desk.</p>
+                <div className="marvel-unit-actions">
+                  <Button asChild size="lg" className="marvel-btn h-12 w-full rounded-none text-xs uppercase tracking-widest">
+                    <a href="#enquire">Enquire about unit {unit.id} <MapPinned /></a>
+                  </Button>
+                  <a href="#enquire" className="text-link">Get the complete floor-plan set <FileText /></a>
                 </div>
               </div>
-              <p className="marvel-save">Save <b>{inr(clp - otp)}</b> with the one-time payment plan.</p>
-              <p className="marvel-fine">Indicative basic cost (SBUA × rate). Excludes GST, registration, parking, amenities and other charges. Subject to change — confirm with the GAK desk.</p>
             </motion.div>
           </AnimatePresence>
-          <div className="marvel-unit-actions">
-            <Button asChild size="lg" className="marvel-btn h-12 w-full rounded-none text-xs uppercase tracking-widest">
-              <a href="#enquire">Enquire about unit {unit.id} <MapPinned /></a>
-            </Button>
-            <a href="#enquire" className="text-link">Get the complete floor-plan set <FileText /></a>
-          </div>
         </aside>
       </div>
     </section>
@@ -328,7 +525,7 @@ function MasterPlans({ onExpand }: { onExpand: (src: string, alt: string) => voi
   const [tab, setTab] = useState(marvelPlans[0]!.key);
   const plan = marvelPlans.find((p) => p.key === tab) ?? marvelPlans[0]!;
   return (
-    <section className="marvel-master">
+    <section id="master-plan" className="marvel-master">
       <div className="marvel-section-head">
         <div>
           <p className="eyebrow marvel-eyebrow">03 · Master plan</p>
@@ -336,26 +533,146 @@ function MasterPlans({ onExpand }: { onExpand: (src: string, alt: string) => voi
         </div>
         <p className="section-intro">Generous setbacks, a landscaped podium and a central pool deck between the towers — 21,517 sq.yds designed around open space.</p>
       </div>
-      <div className="marvel-master-grid">
+      <div className="marvel-seg marvel-seg--tabs">
+        {marvelPlans.map((p) => (
+          <button key={p.key} type="button" className={tab === p.key ? "is-on" : ""} onClick={() => setTab(p.key)}>{p.label}</button>
+        ))}
+      </div>
+      <div className="marvel-master-stage">
+        <ZoomImage src={plan.src} alt={`${plan.label} — Green Space Marvel`} onExpand={() => onExpand(plan.src, plan.label)} />
+      </div>
+      <p className="marvel-master-caption">{plan.caption}</p>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ specifications (accordion) */
+
+function Specifications() {
+  const groups: Array<{ title: string; rows: Array<[string, string]> }> = [
+    { title: "Site & structure", rows: siteFacts },
+    {
+      title: "Homes",
+      rows: [
+        ["Configuration", "3 BHK residences"],
+        ["Sizes (SBUA)", "1,890 · 2,235 · 2,695 sq.ft"],
+        ["Orientation", "East and west facing layouts"],
+        ["Typical floors", "Floors 1 – 39 · 10 homes per floor"],
+        ["Crown floors", "Floors 40 – 43 · layouts on request"],
+      ],
+    },
+    {
+      title: "Pricing",
+      rows: [
+        ["One-time payment (OTP)", `₹${marvel.otpPrice.toLocaleString("en-IN")} per sq.ft`],
+        ["Construction-linked (CLP)", `₹${marvel.clpPrice.toLocaleString("en-IN")} per sq.ft`],
+        ["Not included", "GST, registration, parking, amenities & other charges"],
+      ],
+    },
+    { title: "Clubhouse", rows: clubhouseFloors.map((f) => [f.label, f.amenities.map((a) => a.split(" · ")[0]).join(" · ")] as [string, string]) },
+  ];
+  const [open, setOpen] = useState(0);
+  return (
+    <section id="specifications" className="mv-sec">
+      <div className="mv-sec-head">
+        <p className="eyebrow marvel-eyebrow">05 · Specifications</p>
+        <h2>The details, <span className="marvel-copper">in one place.</span></h2>
+      </div>
+      <div className="mv-accordion">
+        {groups.map((g, i) => (
+          <div key={g.title} className={`mv-acc${open === i ? " is-open" : ""}`}>
+            <button type="button" onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
+              <span>{g.title}</span>
+              <ChevronDown />
+            </button>
+            <AnimatePresence initial={false}>
+              {open === i ? (
+                <motion.dl initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+                  {g.rows.map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </motion.dl>
+              ) : null}
+            </AnimatePresence>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ location & details */
+
+function Location() {
+  return (
+    <section id="location" className="mv-sec">
+      <div className="mv-sec-head">
+        <p className="eyebrow marvel-eyebrow">06 · Location</p>
+        <h2>Puppalaguda, <span className="marvel-copper">West Hyderabad.</span></h2>
+      </div>
+      <p className="mv-lead">On the Manikonda side of West Hyderabad — the corridor that accounted for 60% of the city's home sales in H1 2026, anchored by HITEC City, Gachibowli, the Financial District and Nanakramguda. In neighbouring Manikonda, prices ranged ₹9,486 – 9,628 per sq.ft in H1 2026, up 5% year on year (Knight Frank).</p>
+      <div className="mv-map">
+        <iframe title="Map — Green Space Marvel, Puppalaguda" src={mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+        <a href={mapDirections} target="_blank" rel="noreferrer noopener" className="mv-map-btn"><MapPinned /> Get directions</a>
+      </div>
+    </section>
+  );
+}
+
+function Details() {
+  return (
+    <section id="details" className="mv-sec">
+      <div className="mv-sec-head">
+        <p className="eyebrow marvel-eyebrow">07 · Details</p>
+        <h2>Registration &amp; <span className="marvel-copper">disclosures.</span></h2>
+      </div>
+      <div className="mv-details">
+        <div><small>TS-RERA registration</small><strong>{marvel.rera}</strong></div>
+        <div><small>Builder</small><strong>{marvel.builder}</strong></div>
+        <div><small>Marketed by</small><strong>GAK Properties (exclusive mandate)</strong></div>
+        <div><small>Location</small><strong>{marvel.location}</strong></div>
+      </div>
+      <a href="https://rera.telangana.gov.in" target="_blank" rel="noreferrer noopener" className="text-link mv-rera-link">Verify on the TS-RERA portal <ExternalLink /></a>
+      <p className="mv-disclaimer">
+        Images are artistic impressions and the 3D models are interactive illustrations, not to scale. Areas might change as per elevation, structural and MEP co-ordination. Prices are indicative and exclude statutory and other charges. Buyers should verify all project, legal and regulatory details (RERA No. {marvel.rera}) before making a decision.
+      </p>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ similar projects carousel */
+
+function MoreProjects() {
+  const track = useRef<HTMLDivElement>(null);
+  const scroll = (d: number) => track.current?.scrollBy({ left: d * track.current.clientWidth * 0.8, behavior: "smooth" });
+  return (
+    <section className="mv-more">
+      <div className="mv-more-head">
         <div>
-          <div className="marvel-seg marvel-seg--tabs">
-            {marvelPlans.map((p) => (
-              <button key={p.key} type="button" className={tab === p.key ? "is-on" : ""} onClick={() => setTab(p.key)}>{p.label}</button>
-            ))}
-          </div>
-          <div className="marvel-master-stage">
-            <ZoomImage src={plan.src} alt={`${plan.label} — Green Space Marvel`} onExpand={() => onExpand(plan.src, plan.label)} />
-          </div>
-          <p className="marvel-master-caption">{plan.caption}</p>
+          <p className="eyebrow">More from GAK Properties</p>
+          <h2>Properties in Hyderabad</h2>
         </div>
-        <dl className="marvel-facts">
-          {siteFacts.map(([k, v], i) => (
-            <Reveal key={k} delay={i * 0.05} className="marvel-fact">
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </Reveal>
-          ))}
-        </dl>
+        <div className="mv-more-arrows">
+          <button type="button" onClick={() => scroll(-1)} aria-label="Previous projects"><ChevronLeft /></button>
+          <button type="button" onClick={() => scroll(1)} aria-label="Next projects"><ChevronRight /></button>
+        </div>
+      </div>
+      <div className="mv-more-track" ref={track}>
+        {projects.map((p, i) => (
+          <Reveal key={p.name} delay={(i % 4) * 0.06} className="mv-more-item">
+            <Link to="/projects" className="mv-more-card">
+              <img src={p.image} alt={`${p.name}, ${p.location}`} loading="lazy" />
+              <div>
+                <small>{p.category}</small>
+                <h3>{p.name}</h3>
+                <p><MapPin /> {p.location}</p>
+              </div>
+            </Link>
+          </Reveal>
+        ))}
       </div>
     </section>
   );
@@ -386,12 +703,24 @@ function MarvelPage() {
 
   return (
     <div className="marvel-page">
-      <Hero />
-      <Highlights />
-      <TowersExplorer />
-      <FloorPlans onExpand={expand} />
-      <MasterPlans onExpand={expand} />
-      <Clubhouse onExpand={expand} />
+      <HeroCarousel />
+
+      <div className="mv-layout">
+        <div className="mv-main">
+          <ProjectMenu />
+          <Overview />
+          <TowersExplorer />
+          <FloorPlans onExpand={expand} />
+          <MasterPlans onExpand={expand} />
+          <Clubhouse onExpand={expand} />
+          <Specifications />
+          <Location />
+          <Details />
+        </div>
+        <aside className="mv-aside">
+          <ProjectCard />
+        </aside>
+      </div>
 
       <section id="enquire" className="section-pad lead-band marvel-enquire">
         <Reveal className="lead-inner">
@@ -399,20 +728,14 @@ function MarvelPage() {
             <img src={marvelImages.logoDark} alt="Marvel" className="marvel-enquire-logo" />
             <p className="eyebrow">Brochure · Floor plans · Site visits</p>
             <h2 className="section-title">Get the Marvel<br />brochure &amp; a private visit.</h2>
-            <p className="marvel-enquire-copy">Tell us what you'd like and our desk will send the complete brochure and floor-plan set, pricing and a site-visit slot — usually within the hour.</p>
+            <p className="marvel-enquire-copy">Tell us what you'd like and our desk will send the complete brochure and floor-plan set, pricing and a site-visit slot.</p>
             <p className="marvel-enquire-rera">RERA No. {marvel.rera} · {marvel.location}</p>
           </div>
           <EnquiryForm cta="Send my request" defaults={{ interest: "Green Space Marvel, Puppalaguda", request: "Brochure & floor plans" }} />
         </Reveal>
       </section>
 
-      <section className="marvel-disclaimer">
-        <p>
-          Images are artistic impressions and the 3D model is an interactive illustration, not to scale. Areas might change as per elevation, structural and MEP co-ordination. Prices are indicative and exclude statutory and other charges. Buyers should verify all project, legal and regulatory details (RERA No. {marvel.rera}) before making a decision.
-        </p>
-        <Link to="/projects" className="text-link">See all GAK projects</Link>
-      </section>
-
+      <MoreProjects />
       <Lightbox item={lightbox} onClose={() => setLightbox(null)} />
     </div>
   );

@@ -5,6 +5,7 @@ import render from "@/assets/marvel/marvel-render.webp";
 import masterPlan from "@/assets/marvel/master-plan.webp";
 import sitePlan from "@/assets/marvel/site-plan.webp";
 import towerPlan from "@/assets/marvel/tower-plan.webp";
+import floorplate from "@/assets/marvel/floorplate.webp";
 import u01Plan from "@/assets/marvel/unit-01-plan.webp";
 import u01Iso from "@/assets/marvel/unit-01-iso.webp";
 import u06Plan from "@/assets/marvel/unit-06-plan.webp";
@@ -36,7 +37,7 @@ import planFourth from "@/assets/marvel/clubhouse/plan-fourth.webp";
 import planFifth from "@/assets/marvel/clubhouse/plan-fifth.webp";
 import planTerrace from "@/assets/marvel/clubhouse/plan-terrace.webp";
 
-export const marvelImages = { logoLight, logoDark, render };
+export const marvelImages = { logoLight, logoDark, render, floorplate };
 
 export const marvel = {
   name: "Green Space Marvel",
@@ -116,4 +117,30 @@ export const clubhouseFloors: ClubFloor[] = [
   { key: "second", label: "Second floor", short: "2", plan: planSecond, amenities: ["Association office", "Conference room", "Wrap-around deck"] },
   { key: "first", label: "First floor", short: "1", plan: planFirst, amenities: ["Multipurpose hall · 1,386 sq.ft", "Pre-function lobby · 525 sq.ft", "Kitchen · 658 sq.ft"] },
   { key: "ground", label: "Ground floor", short: "G", plan: planGround, amenities: ["Supermarket · 1,383 sq.ft", "Day care · 1,072 sq.ft", "Entrance lobby & lifts"] },
+];
+
+/* Typical floor (1st–39th) — ten homes around the lobby core. `plan` is the brochure
+   layout; 4, 5, 9 and 10 are mirror images of 2, 1, 7 and 6. Rects are positions on the
+   floor-plate image (x0, y0, x1, y1 as fractions). */
+export type FloorUnit = { no: number; plan: string; mirrorOf?: number; rect: [number, number, number, number] };
+
+export const floorUnits: FloorUnit[] = [
+  { no: 1, plan: "01", rect: [0.515, 0.061, 0.665, 0.32] },
+  { no: 2, plan: "02", rect: [0.7, 0.094, 0.915, 0.337] },
+  { no: 3, plan: "03", rect: [0.7, 0.376, 0.905, 0.608] },
+  { no: 4, plan: "02", mirrorOf: 2, rect: [0.7, 0.635, 0.915, 0.884] },
+  { no: 5, plan: "01", mirrorOf: 1, rect: [0.515, 0.657, 0.665, 0.917] },
+  { no: 6, plan: "06", rect: [0.33, 0.657, 0.478, 0.917] },
+  { no: 7, plan: "07", rect: [0.085, 0.635, 0.305, 0.884] },
+  { no: 8, plan: "08", rect: [0.1, 0.376, 0.3, 0.608] },
+  { no: 9, plan: "07", mirrorOf: 7, rect: [0.085, 0.094, 0.305, 0.337] },
+  { no: 10, plan: "06", mirrorOf: 6, rect: [0.33, 0.061, 0.478, 0.32] },
+];
+export const TYPICAL_TOP = 39;
+
+export const heroSlides: Array<{ src: string; label: string; fit: "tower" | "cover" | "contain" }> = [
+  { src: render, label: "Twin 43-floor towers · Puppalaguda", fit: "tower" },
+  { src: clubFacade1, label: "The clubhouse at dusk", fit: "cover" },
+  { src: clubFacade2, label: "Clubhouse corner elevation", fit: "cover" },
+  { src: masterPlan, label: "Master plan · 4.44 acres", fit: "contain" },
 ];

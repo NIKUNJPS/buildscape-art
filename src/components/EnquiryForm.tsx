@@ -38,7 +38,7 @@ export function EnquiryForm({
   cta = "Send enquiry",
   defaults = {},
 }: {
-  variant?: "full" | "compact";
+  variant?: "full" | "compact" | "side";
   cta?: string;
   defaults?: Partial<Pick<Fields, "interest" | "request">>;
 }) {
@@ -91,6 +91,28 @@ export function EnquiryForm({
         </div>
         <button type="button" className="enq-reset" onClick={() => setSent(null)}>Edit my details</button>
       </motion.div>
+    );
+  }
+
+  if (variant === "side") {
+    return (
+      <div className="enq-card enq-card--side">
+        <form className="enq-stack" onSubmit={submit}>
+          <label><span>Your name *</span><input required name="name" autoComplete="name" placeholder="Full name" value={f.name} onChange={(e) => set("name")(e.target.value)} /></label>
+          <label className={phoneError ? "has-error" : ""}>
+            <span>Mobile *</span>
+            <input required name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" value={f.phone} onChange={(e) => { set("phone")(e.target.value); setPhoneError(""); }} aria-invalid={Boolean(phoneError)} />
+            {phoneError ? <em className="enq-error">{phoneError}</em> : null}
+          </label>
+          <label><span>Email</span><input name="email" type="email" autoComplete="email" placeholder="you@email.com" value={f.email} onChange={(e) => set("email")(e.target.value)} /></label>
+          <div className="enq-field">
+            <span>I'd like</span>
+            <Chips name="Request" options={REQUESTS} value={f.request} onChange={set("request")} />
+          </div>
+          <Button size="lg" className="h-12 w-full rounded-none text-xs uppercase tracking-widest" type="submit">{cta} <Send /></Button>
+          <p className="enq-side-note">Opens WhatsApp pre-filled for our desk.</p>
+        </form>
+      </div>
     );
   }
 

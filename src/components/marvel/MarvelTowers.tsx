@@ -279,6 +279,63 @@ function Landscape({ count }: { count: number }) {
   );
 }
 
+
+/* Invisible hit volumes over each tower: hover shows a ghost floor, a click
+   (not a drag) picks it. */
+function FloorPicker({ enabled, onPick }: { enabled: boolean; onPick: (tower: 0 | 1, floor: number) => void }) {
+  const [hover, setHover] = useState<{ tower: 0 | 1; floor: number } | null>(null);
+  const floorAt = (y: number) => THREE.MathUtils.clamp(Math.floor((y - GROUP_Y - PODIUM_H) / FH) + 1, 1, FLOORS);
+  const size = WING * 2 + 0.12;
+
+  useEffect(() => {
+    document.body.style.cursor = hover ? "pointer" : "";
+    return () => {
+      document.body.style.cursor = "";
+    };
+  }, [hover]);
+
+  if (!enabled) return null;
+  return (
+    <group>
+      {([0, 1] as const).map((t) => (
+        <mesh
+          key={t}
+          position={[TOWER_X[t], PODIUM_H + TOWER_H / 2, TOWER_Z[t]]}
+          onPointerMove={(e) => {
+            e.stopPropagation();
+            const f = floorAt(e.point.y);
+            setHover((h) => (h && h.tower === t && h.floor === f ? h : { tower: t, floor: f }));
+          }}
+          onPointerOut={() => setHover(null)}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (e.delta > 6) return; // it was a drag
+            onPick(t, floorAt(e.point.y));
+          }}
+        >
+          <boxGeometry args={[size, TOWER_H, size]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      ))}
+      {hover ? (
+        <group position={[TOWER_X[hover.tower], PODIUM_H + (hover.floor - 0.5) * FH, TOWER_Z[hover.tower]]}>
+          <mesh renderOrder={3}>
+            <boxGeometry args={[size + 0.08, FH * 1.02, size + 0.08]} />
+            <meshBasicMaterial color="#ffffff" transparent opacity={0.35} depthWrite={false} toneMapped={false} />
+            <Edges color="#C9A24B" threshold={15} />
+          </mesh>
+          <Html position={[-(size / 2 + 0.1), 0, size / 2]} zIndexRange={[25, 0]} className="marvel-hover-tag">
+            <span>
+              {hover.tower === 0 ? "Block A" : "Block B"} · Floor {hover.floor}
+              <small>Click to explore this floor</small>
+            </span>
+          </Html>
+        </group>
+      ) : null}
+    </group>
+  );
+}
+
 function FloorMarker({ tower, floor }: { tower: 0 | 1; floor: number }) {
   const ref = useRef<THREE.Group>(null);
   const target = PODIUM_H + (floor - 0.5) * FH;
@@ -311,9 +368,14 @@ function FloorMarker({ tower, floor }: { tower: 0 | 1; floor: number }) {
   );
 }
 
-function Rig({ floor, tower, focus, progress, onBuilt, reduced }: { floor: number; tower: 0 | 1; focus: boolean; progress: RefObject<number>; onBuilt: () => void; reduced: boolean }) {
+function Rig({ floor, tower, focus, zoomNonce, progress, onBuilt, reduced }: { floor: number; tower: 0 | 1; focus: boolean; zoomNonce: number; progress: RefObject<number>; onBuilt: () => void; reduced: boolean }) {
   const controls = useRef<OrbitControlsImpl>(null);
   const built = useRef(false);
+  const flying = useRef(false);
+  const camGoal = useMemo(() => new THREE.Vector3(), []);
+  useEffect(() => {
+    if (zoomNonce > 0) flying.current = true;
+  }, [zoomNonce]);
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
     if (progress.current < 1) {
@@ -330,9 +392,17 @@ function Rig({ floor, tower, focus, progress, onBuilt, reduced }: { floor: numbe
     const tx = focus ? TOWER_X[tower] * 0.6 : 0;
     c.target.x = THREE.MathUtils.damp(c.target.x, tx, 3, delta);
     c.target.y = THREE.MathUtils.damp(c.target.y, ty, 3, delta);
+    c.target.z = THREE.MathUtils.damp(c.target.z, focus ? TOWER_Z[tower] : 0, 3, delta);
+    if (flying.current) {
+      // Swoop in close to the picked floor, then hand the camera back.
+      const side = tower === 0 ? -1 : 1;
+      camGoal.set(TOWER_X[tower] + side * 2.4, ty + 0.7, TOWER_Z[tower] + 3.6);
+      c.object.position.lerp(camGoal, 1 - Math.exp(-2.6 * delta));
+      if (c.object.position.distanceTo(camGoal) < 0.05) flying.current = false;
+    }
     c.update();
   });
-  return <OrbitControls ref={controls} makeDefault enablePan={false} enableDamping autoRotate={!reduced} autoRotateSpeed={0.55} minDistance={5} maxDistance={20} minPolarAngle={0.35} maxPolarAngle={1.48} target={[0, MID_Y, 0]} />;
+  return <OrbitControls ref={controls} makeDefault enablePan={false} enableDamping autoRotate={!reduced && !focus} autoRotateSpeed={0.55} minDistance={3} maxDistance={20} minPolarAngle={0.35} maxPolarAngle={1.48} target={[0, MID_Y, 0]} />;
 }
 
 function Lighting({ dusk }: { dusk: RefObject<number> }) {
@@ -364,9 +434,10 @@ function DuskDriver({ duskOn, dusk }: { duskOn: boolean; dusk: RefObject<number>
   return null;
 }
 
-export type MarvelTowersProps = { floor: number; tower: 0 | 1; focus: boolean; dusk: boolean; onBuilt?: () => void };
+export type MarvelTowersProps = { floor: number; tower: 0 | 1; focus: boolean; dusk: boolean; zoomNonce?: number; paused?: boolean; onBuilt?: () => void; onPickFloor?: (tower: 0 | 1, floor: number) => void };
 
-export function MarvelTowers({ floor, tower, focus, dusk: duskOn, onBuilt }: MarvelTowersProps) {
+export function MarvelTowers({ floor, tower, focus, dusk: duskOn, zoomNonce = 0, paused = false, onBuilt, onPickFloor }: MarvelTowersProps) {
+  const [built, setBuilt] = useState(false);
   const [active, setActive] = useState(true);
   const [reduced, setReduced] = useState(false);
   const [small, setSmall] = useState(false);
@@ -386,7 +457,7 @@ export function MarvelTowers({ floor, tower, focus, dusk: duskOn, onBuilt }: Mar
 
   return (
     <div className="marvel-canvas" ref={wrap}>
-      <Canvas frameloop={active ? "always" : "never"} shadows dpr={[1, small ? 1.25 : 1.6]} camera={{ position: [8.6, 1.8, 11.2], fov: 40 }} gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}>
+      <Canvas frameloop={active && !paused ? "always" : "never"} shadows dpr={[1, small ? 1.25 : 1.6]} camera={{ position: [8.6, 1.8, 11.2], fov: 40 }} gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}>
         <fog attach="fog" args={["#07111c", 18, 34]} />
         <DuskDriver duskOn={duskOn} dusk={dusk} />
         <Lighting dusk={dusk} />
@@ -403,9 +474,10 @@ export function MarvelTowers({ floor, tower, focus, dusk: duskOn, onBuilt }: Mar
             <Tower index={1} progress={progress} dusk={dusk} />
             <SkyBridge progress={progress} />
             {focus ? <FloorMarker tower={tower} floor={floor} /> : null}
+            <FloorPicker enabled={built && Boolean(onPickFloor)} onPick={(t, f) => onPickFloor?.(t, f)} />
             <ContactShadows position={[0, 0.01, 0]} opacity={0.6} scale={16} blur={2.4} far={8} resolution={256} color="#02060c" />
           </group>
-          <Rig floor={floor} tower={tower} focus={focus} progress={progress} onBuilt={onBuilt ?? (() => {})} reduced={reduced} />
+          <Rig floor={floor} tower={tower} focus={focus} zoomNonce={zoomNonce} progress={progress} onBuilt={() => { setBuilt(true); onBuilt?.(); }} reduced={reduced} />
         </Suspense>
       </Canvas>
     </div>
