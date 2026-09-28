@@ -59,11 +59,11 @@ function Walls({ unit, w, d, t }: { unit: MarvelUnit; w: number; d: number; t: R
 
   return (
     <group>
-      <instancedMesh ref={body} args={[undefined, undefined, rects.length]} castShadow receiveShadow>
+      <instancedMesh ref={body} args={[undefined, undefined, rects.length]} frustumCulled={false} castShadow receiveShadow>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color="#F4F1EA" roughness={0.75} />
       </instancedMesh>
-      <instancedMesh ref={cap} args={[undefined, undefined, rects.length]}>
+      <instancedMesh ref={cap} args={[undefined, undefined, rects.length]} frustumCulled={false}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial color="#0A1F44" roughness={0.5} />
       </instancedMesh>

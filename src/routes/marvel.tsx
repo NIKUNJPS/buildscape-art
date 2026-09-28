@@ -322,7 +322,7 @@ function TowersExplorer() {
           </div>
           <div className="marvel-stage-toggles">
             <button type="button" className={!dusk ? "is-on" : ""} onClick={() => setDusk(false)} aria-pressed={!dusk}><Sun /> Day</button>
-            <button type="button" className={dusk ? "is-on" : ""} onClick={() => setDusk(true)} aria-pressed={dusk}><Moon /> Dusk</button>
+            <button type="button" className={dusk ? "is-on" : ""} onClick={() => setDusk(true)} aria-pressed={dusk}><Moon /> Night</button>
           </div>
         </div>
 
