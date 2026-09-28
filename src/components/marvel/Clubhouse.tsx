@@ -41,6 +41,8 @@ export function Clubhouse({ onExpand }: { onExpand: (src: string, alt: string) =
       {/* Façade viewer */}
       <Reveal className="club-viewer">
         <div className="club-stage">
+          {/* Sizer: the stage takes each photo's own shape, so every view is shown whole, edge to edge. */}
+          <i className="club-stage-sizer" style={{ paddingTop: `${100 / view.ratio}%` }} />
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
               key={view.src}

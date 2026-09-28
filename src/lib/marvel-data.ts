@@ -93,17 +93,18 @@ export const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "curre
 export const crore = (n: number) => `₹${(n / 1e7).toFixed(2)} Cr`;
 
 /* Clubhouse — proposed design (Atelier Design Consultants). Areas as marked on the drawings. */
-export const clubhouseViews: Array<{ src: string; label: string }> = [
-  { src: clubFacade1, label: "Façade at dusk" },
-  { src: clubFacade2, label: "Corner elevation" },
-  { src: clubFront, label: "Front view" },
-  { src: clubRight, label: "Right angle view" },
-  { src: clubLeft, label: "Left angle view" },
-  { src: clubRear, label: "Rear view" },
-  { src: clubEntrance, label: "Entrance detail" },
-  { src: clubCorner, label: "Corner detail" },
-  { src: clubBridge, label: "Under-bridge view" },
-  { src: clubNight, label: "Night view" },
+// `ratio` is each render's own width / height, so the viewer can frame it uncropped.
+export const clubhouseViews: Array<{ src: string; label: string; ratio: number }> = [
+  { src: clubFacade1, label: "Façade at dusk", ratio: 2074 / 1383 },
+  { src: clubFacade2, label: "Corner elevation", ratio: 2074 / 1383 },
+  { src: clubFront, label: "Front view", ratio: 1800 / 846 },
+  { src: clubRight, label: "Right angle view", ratio: 1800 / 1029 },
+  { src: clubLeft, label: "Left angle view", ratio: 1800 / 828 },
+  { src: clubRear, label: "Rear view", ratio: 1800 / 846 },
+  { src: clubEntrance, label: "Entrance detail", ratio: 1800 / 1271 },
+  { src: clubCorner, label: "Corner detail", ratio: 1800 / 873 },
+  { src: clubBridge, label: "Under-bridge view", ratio: 1800 / 856 },
+  { src: clubNight, label: "Night view", ratio: 1800 / 883 },
 ];
 
 export type ClubFloor = { key: string; label: string; short: string; plan: string; amenities: string[] };
