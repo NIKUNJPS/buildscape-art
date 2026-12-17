@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import {
@@ -22,11 +22,15 @@ import {
   MapPinned,
   MessageCircle,
   Moon,
+  Pause,
+  Play,
   MousePointerClick,
   Phone,
   Ruler,
   ShieldCheck,
   Sun,
+  Sunrise,
+  Sunset,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,6 +39,7 @@ import { EnquiryForm } from "@/components/EnquiryForm";
 import { Clubhouse } from "@/components/marvel/Clubhouse";
 import { FloorExplorer } from "@/components/marvel/FloorExplorer";
 import { contactPhone, projects } from "@/lib/site-data";
+import { createSunClock, formatHour, notifySunClock, phaseOf, subscribeSunClock, SUNRISE, SUNSET, type SunClock } from "@/lib/sun";
 import { clubhouseFloors, crore, heroSlides, inr, marvel, marvelFeatures, marvelHighlights, marvelImages, marvelPlans, marvelSizes, marvelUnits, siteFacts, TYPICAL_TOP } from "@/lib/marvel-data";
 
 const MarvelTowers = lazy(() => import("@/components/marvel/MarvelTowers").then((m) => ({ default: m.MarvelTowers })));
@@ -273,6 +278,88 @@ function Overview() {
   );
 }
 
+/* ------------------------------------------------------------------ sun study controls */
+
+const SUN_PRESETS = [
+  { label: "Sunrise", hour: SUNRISE + 0.15, icon: Sunrise },
+  { label: "Noon", hour: 12, icon: Sun },
+  { label: "Sunset", hour: SUNSET - 0.15, icon: Sunset },
+  { label: "Night", hour: 21.5, icon: Moon },
+] as const;
+
+function SunStudyBar({ clock }: { clock: SunClock }) {
+  useSyncExternalStore(
+    (l) => subscribeSunClock(clock, l),
+    () => clock.version,
+    () => 0,
+  );
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      clock.playing = false;
+      clock.target = 10;
+      notifySunClock(clock);
+    }
+  }, [clock]);
+  const set = (h: number) => {
+    clock.playing = false;
+    clock.target = h;
+    notifySunClock(clock);
+  };
+  const shown = clock.playing ? clock.hour : clock.target;
+  const pct = (v: number) => `${(v / 24) * 100}%`;
+  return (
+    <div className="sun-study">
+      <div className="sun-study-presets" role="group" aria-label="Time of day">
+        {SUN_PRESETS.map(({ label, hour, icon: Icon }) => (
+          <button key={label} type="button" className={!clock.playing && Math.abs(clock.target - hour) < 0.01 ? "is-on" : ""} onClick={() => set(hour)}>
+            <Icon /> {label}
+          </button>
+        ))}
+        <button
+          type="button"
+          className={`sun-study-path${clock.showPath ? " is-on" : ""}`}
+          onClick={() => {
+            clock.showPath = !clock.showPath;
+            notifySunClock(clock);
+          }}
+          aria-pressed={clock.showPath}
+        >
+          Sun path
+        </button>
+      </div>
+      <div className="sun-study-bar">
+        <button
+          type="button"
+          className="sun-study-play"
+          onClick={() => {
+            clock.playing = !clock.playing;
+            clock.target = clock.hour;
+            notifySunClock(clock);
+          }}
+          aria-label={clock.playing ? "Pause the day" : "Play the day"}
+        >
+          {clock.playing ? <Pause /> : <Play />}
+        </button>
+        <div className="sun-study-time">
+          <strong>{formatHour(shown)}</strong>
+          <span>{phaseOf(shown)}</span>
+        </div>
+        <div className="sun-study-track">
+          <div className="sun-study-daylight" style={{ left: pct(SUNRISE), width: pct(SUNSET - SUNRISE) }} />
+          <input type="range" min={0} max={24} step={0.05} value={shown} onChange={(e) => set(Number(e.target.value))} aria-label="Time of day" aria-valuetext={`${formatHour(shown)}, ${phaseOf(shown)}`} />
+          <div className="sun-study-scale">
+            <span>12 AM</span>
+            <span style={{ left: pct(SUNRISE) }}><Sunrise /> {formatHour(SUNRISE)}</span>
+            <span style={{ left: pct(12) }}>Noon</span>
+            <span style={{ left: pct(SUNSET) }}><Sunset /> {formatHour(SUNSET)}</span>
+            <span>12 AM</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ 3D towers → floor → home */
 
 function TowersExplorer() {
@@ -280,7 +367,7 @@ function TowersExplorer() {
   const [floor, setFloor] = useState(27);
   const [tower, setTower] = useState<0 | 1>(0);
   const [focus, setFocus] = useState(false);
-  const [dusk, setDusk] = useState(false);
+  const [sunClock] = useState(() => createSunClock(SUNRISE - 0.55, true));
   const [built, setBuilt] = useState(false);
   const [zoomNonce, setZoomNonce] = useState(0);
   const [plateOpen, setPlateOpen] = useState(false);
@@ -304,14 +391,14 @@ function TowersExplorer() {
           <p className="eyebrow marvel-eyebrow">01 · The towers in 3D</p>
           <h2 className="section-title">Two towers.<br /><span className="marvel-copper">Forty-three floors.</span></h2>
         </div>
-        <p className="section-intro">Watch Marvel rise floor by floor. Hover the towers to scan the floors, then click any floor — the camera flies in and the floor opens with all ten homes. Pick one to walk around it in 3D.</p>
+        <p className="section-intro">Watch Marvel rise floor by floor at first light, then follow the sun across the site from sunrise to sunset — see how the shadows move and how the towers glow after dark. Hover the towers to scan the floors, then click any floor — the camera flies in and the floor opens with all ten homes. Pick one to walk around it in 3D.</p>
       </div>
 
       <div className="marvel-explorer-grid">
         <div className="marvel-stage">
           {mounted ? (
             <Suspense fallback={<div className="marvel-stage-loading">Loading 3D model…</div>}>
-              <MarvelTowers floor={floor} tower={tower} focus={focus} dusk={dusk} zoomNonce={zoomNonce} paused={plateOpen} onBuilt={() => setBuilt(true)} onPickFloor={stepInside} />
+              <MarvelTowers floor={floor} tower={tower} focus={focus} clock={sunClock} zoomNonce={zoomNonce} paused={plateOpen} onBuilt={() => setBuilt(true)} onPickFloor={stepInside} />
             </Suspense>
           ) : (
             <div className="marvel-stage-loading">Loading 3D model…</div>
@@ -320,10 +407,7 @@ function TowersExplorer() {
             <span className={built ? "is-done" : ""}>{built ? "Structure complete · 43 floors" : "Rising floor by floor…"}</span>
             <span>{built ? <><MousePointerClick /> Click any floor to step inside</> : "Drag to orbit · Scroll to zoom"}</span>
           </div>
-          <div className="marvel-stage-toggles">
-            <button type="button" className={!dusk ? "is-on" : ""} onClick={() => setDusk(false)} aria-pressed={!dusk}><Sun /> Day</button>
-            <button type="button" className={dusk ? "is-on" : ""} onClick={() => setDusk(true)} aria-pressed={dusk}><Moon /> Night</button>
-          </div>
+          <SunStudyBar clock={sunClock} />
         </div>
 
         <aside className="marvel-panel mv-tower-panel">
