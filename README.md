@@ -308,3 +308,12 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Marvel 3D sun study
+
+The `/marvel` page's 3D towers (`src/components/marvel/MarvelTowers.tsx`) double as a sun study for the site at Puppalaguda (17.4° N):
+
+- **Solar clock** — `src/lib/sun.ts` computes the sun's elevation and azimuth for any hour (sunrise ≈ 5:47 AM, sunset ≈ 6:13 PM at the study's declination). The sky, fog, key light, shadows, window lights and street lights all follow it.
+- **Sun-path diagram** — a compass ring and the day's arc with hour marks are drawn over the site; the sun rides the arc. Toggle it with **Sun path**.
+- **Time bar** — play or pause the day, scrub to any time, or jump to Sunrise, Noon, Sunset or Night. The clock lives in a small external store, so playback never re-renders React.
+- **Construction** — on first view the core leads, the concrete frame climbs under a jump-form deck, glazing follows four floors behind, and two tower cranes work the cores until top-out.
