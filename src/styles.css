@@ -439,10 +439,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .marvel-stage-hud span{color:var(--latte);font-size:9.5px;text-transform:uppercase;letter-spacing:.16em}
 .marvel-stage-hud span:first-child{color:var(--cream);font-weight:600}
 .marvel-stage-hud span.is-done{color:var(--gold-ink)}
-.marvel-seg button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;color:var(--latte);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;transition:background .25s,color .25s}
-.marvel-seg button svg{width:14px;height:14px}
-.marvel-seg button.is-on{background:var(--gold);color:var(--navy)}
-.marvel-seg button:not(.is-on):hover{color:var(--cream);background:color-mix(in oklab,var(--gold) 12%,transparent)}
+.marvel-stage-toggles{position:absolute;z-index:2;right:16px;top:16px;display:flex;border:1px solid var(--border);background:color-mix(in oklab,var(--espresso) 70%,transparent);backdrop-filter:blur(10px)}
+.marvel-stage-toggles button,.marvel-seg button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;color:var(--latte);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;transition:background .25s,color .25s}
+.marvel-stage-toggles button svg,.marvel-seg button svg{width:14px;height:14px}
+.marvel-stage-toggles button.is-on,.marvel-seg button.is-on{background:var(--gold);color:var(--navy)}
+.marvel-stage-toggles button:not(.is-on):hover,.marvel-seg button:not(.is-on):hover{color:var(--cream);background:color-mix(in oklab,var(--gold) 12%,transparent)}
 .marvel-floor-tag{pointer-events:none}
 .marvel-floor-tag span{display:block;white-space:nowrap;padding:6px 10px;border-left:2px solid var(--gold);background:rgba(5,12,21,.82);color:#fff;font:600 10px/1 var(--font-sans);text-transform:uppercase;letter-spacing:.12em}
 
@@ -1061,44 +1062,3 @@ a.contact-quick-item:hover{color:var(--gold-ink)}
 .invest-grid,.invest-teaser-grid,.places-grid,.home-project-grid{grid-template-columns:1fr}.whygak-grid>*{flex-basis:100%}.partner-grid>*{flex-basis:calc((100% - 1px)/2)}.marquee-item{width:140px;height:70px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.cursor-dot,.cursor-ring{display:none}}
-/* ---------- Marvel sun study: time-of-day controls over the 3D towers ---------- */
-.marvel-stage .marvel-stage-hud{top:16px;bottom:auto}
-.sun-study{position:absolute;inset:0;z-index:3;pointer-events:none}
-.sun-study button,.sun-study input{pointer-events:auto}
-.sun-study-presets{position:absolute;right:16px;top:16px;display:flex;flex-wrap:wrap;justify-content:flex-end;border:1px solid var(--border);background:color-mix(in oklab,var(--espresso) 70%,transparent);backdrop-filter:blur(10px)}
-.sun-study-presets button{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;color:var(--latte);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;transition:background .25s,color .25s}
-.sun-study-presets button svg{width:14px;height:14px}
-.sun-study-presets button.is-on{background:var(--gold);color:var(--navy)}
-.sun-study-presets button:not(.is-on):hover{color:var(--cream);background:color-mix(in oklab,var(--gold) 12%,transparent)}
-.sun-study-presets .sun-study-path{border-left:1px solid var(--border)}
-.sun-study-presets .sun-study-path.is-on{background:transparent;color:var(--gold-ink);box-shadow:inset 0 -2px 0 var(--gold)}
-.sun-study-bar{position:absolute;left:16px;right:16px;bottom:16px;display:flex;align-items:center;gap:16px;padding:12px 18px 12px 12px;border:1px solid var(--border);background:color-mix(in oklab,var(--espresso) 72%,transparent);backdrop-filter:blur(12px)}
-.sun-study-play{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--navy);transition:transform .2s,filter .2s}
-.sun-study-play:hover{transform:scale(1.06);filter:brightness(1.08)}
-.sun-study-play svg{width:16px;height:16px;fill:currentColor}
-.sun-study-time{flex:none;width:118px;display:flex;flex-direction:column;gap:3px}
-.sun-study-time strong{color:var(--cream);font:600 17px/1 var(--font-sans);font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.sun-study-time span{color:var(--gold-ink);font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.16em}
-.sun-study-track{position:relative;flex:1;min-width:0;padding-bottom:16px}
-.sun-study-track input{position:relative;z-index:1;display:block;width:100%;height:22px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
-.sun-study-track input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#0b1730 0%,#0b1730 20%,#e0804f 25%,#7fb2e5 36%,#9fcaf2 50%,#7fb2e5 64%,#e0804f 75%,#0b1730 80%,#0b1730 100%)}
-.sun-study-track input::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#0b1730 0%,#0b1730 20%,#e0804f 25%,#7fb2e5 36%,#9fcaf2 50%,#7fb2e5 64%,#e0804f 75%,#0b1730 80%,#0b1730 100%)}
-.sun-study-track input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#fff3d6;border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(255,214,150,.25),0 0 18px rgba(255,190,110,.8)}
-.sun-study-track input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff3d6;border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(255,214,150,.25),0 0 18px rgba(255,190,110,.8)}
-.sun-study-daylight{position:absolute;top:2px;height:18px;border-left:1px dashed color-mix(in oklab,var(--gold) 60%,transparent);border-right:1px dashed color-mix(in oklab,var(--gold) 60%,transparent);pointer-events:none}
-.sun-study-scale{position:absolute;left:0;right:0;bottom:0;height:12px;color:var(--latte);font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
-.sun-study-scale span{position:absolute;top:0;transform:translateX(-50%);display:inline-flex;align-items:center;gap:4px}
-.sun-study-scale span:first-child{left:0;transform:none}
-.sun-study-scale span:last-child{right:0;transform:none}
-.sun-study-scale svg{width:11px;height:11px;color:var(--gold)}
-@media (max-width:768px){
-  .sun-study-presets{left:10px;right:10px;top:auto;bottom:96px;justify-content:center}
-  .sun-study-presets{flex-wrap:nowrap}
-  .sun-study-presets button{padding:8px 6px;font-size:8.5px;gap:4px;letter-spacing:.08em}
-  .sun-study-presets button svg{width:12px;height:12px}
-  .sun-study-bar{left:10px;right:10px;bottom:10px;gap:10px;padding:10px 12px 10px 10px}
-  .sun-study-time{width:84px}
-  .sun-study-time strong{font-size:14px}
-  .sun-study-scale span:nth-child(3),.sun-study-scale span:first-child,.sun-study-scale span:last-child{display:none}
-  .marvel-stage .marvel-stage-hud{left:12px;top:12px}
-}
