@@ -439,11 +439,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .marvel-stage-hud span{color:var(--latte);font-size:9.5px;text-transform:uppercase;letter-spacing:.16em}
 .marvel-stage-hud span:first-child{color:var(--cream);font-weight:600}
 .marvel-stage-hud span.is-done{color:var(--gold-ink)}
-.marvel-stage-toggles{position:absolute;z-index:2;right:16px;top:16px;display:flex;border:1px solid var(--border);background:color-mix(in oklab,var(--espresso) 70%,transparent);backdrop-filter:blur(10px)}
-.marvel-stage-toggles button,.marvel-seg button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;color:var(--latte);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;transition:background .25s,color .25s}
-.marvel-stage-toggles button svg,.marvel-seg button svg{width:14px;height:14px}
-.marvel-stage-toggles button.is-on,.marvel-seg button.is-on{background:var(--gold);color:var(--navy)}
-.marvel-stage-toggles button:not(.is-on):hover,.marvel-seg button:not(.is-on):hover{color:var(--cream);background:color-mix(in oklab,var(--gold) 12%,transparent)}
+.marvel-seg button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;color:var(--latte);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;transition:background .25s,color .25s}
+.marvel-seg button svg{width:14px;height:14px}
+.marvel-seg button.is-on{background:var(--gold);color:var(--navy)}
+.marvel-seg button:not(.is-on):hover{color:var(--cream);background:color-mix(in oklab,var(--gold) 12%,transparent)}
 .marvel-floor-tag{pointer-events:none}
 .marvel-floor-tag span{display:block;white-space:nowrap;padding:6px 10px;border-left:2px solid var(--gold);background:rgba(5,12,21,.82);color:#fff;font:600 10px/1 var(--font-sans);text-transform:uppercase;letter-spacing:.12em}
 
