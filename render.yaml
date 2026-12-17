@@ -1,0 +1,21 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Deploys the site as a Node web service. TanStack Start builds through Nitro,
+# whose default target here is Cloudflare; NITRO_PRESET=node-server makes it
+# emit a standalone Node server at .output/server/index.mjs instead.
+services:
+  - type: web
+    name: buildscape-art
+    runtime: node
+    plan: free
+    branch: main
+    autoDeploy: true
+    # bun.lock is the project's lockfile; run the pinned bun through npx so the
+    # build installs exactly the locked versions.
+    buildCommand: npx --yes bun@1.4.4 install --frozen-lockfile && npx --yes bun@1.4.4 run build
+    startCommand: node .output/server/index.mjs
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NITRO_PRESET
+        value: node-server

@@ -317,3 +317,14 @@ The `/marvel` page's 3D towers (`src/components/marvel/MarvelTowers.tsx`) double
 - **Sun-path diagram** — a compass ring and the day's arc with hour marks are drawn over the site; the sun rides the arc. Toggle it with **Sun path**.
 - **Time bar** — play or pause the day, scrub to any time, or jump to Sunrise, Noon, Sunset or Night. The clock lives in a small external store, so playback never re-renders React.
 - **Construction** — on first view the core leads, the concrete frame climbs under a jump-form deck, glazing follows four floors behind, and two tower cranes work the cores until top-out.
+
+## Deploy on Render
+
+`render.yaml` is a [Render Blueprint](https://render.com/docs/infrastructure-as-code) for a Node web service on the `main` branch. In Render, choose **New → Blueprint**, connect this repository and apply. It installs the locked dependencies with bun, builds with `NITRO_PRESET=node-server` (so Nitro emits a Node server instead of the default Cloudflare bundle) and starts `node .output/server/index.mjs` on Render's `PORT`.
+
+To try the same build locally:
+
+```sh
+NITRO_PRESET=node-server npm run build
+PORT=10000 node .output/server/index.mjs
+```
