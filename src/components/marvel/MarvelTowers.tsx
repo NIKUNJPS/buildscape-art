@@ -2,8 +2,11 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Edges, Environment, Html, Lightformer, OrbitControls, useTexture } from "@react-three/drei";
+import { Bloom, EffectComposer, Noise, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { BlendFunction, ToneMappingMode, type BloomEffect } from "postprocessing";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
+import { Motes as Glow } from "@/components/three/Motes";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { marvelImages } from "@/lib/marvel-data";
 import { clockRate, notifySunClock, SUNRISE, SUNSET, sunAt, type SunClock } from "@/lib/sun";
@@ -1149,6 +1152,34 @@ function SunDriver({ clock, sky }: { clock: SunClock; sky: RefObject<Sky> }) {
   return null;
 }
 
+/* Cinematic grade: selective bloom that swells after dark (lit windows, lamps,
+   the sun disc), a soft vignette and a whisper of film grain. */
+function Grade({ sky, small }: { sky: RefObject<Sky>; small: boolean }) {
+  const bloom = useRef<BloomEffect>(null);
+  useFrame(() => {
+    const s = sky.current;
+    if (bloom.current) bloom.current.intensity = 0.55 + s.night * 1.25 + s.warm * 0.5;
+  });
+  return (
+    <EffectComposer multisampling={small ? 0 : 4}>
+      <Bloom ref={bloom} mipmapBlur luminanceThreshold={0.82} luminanceSmoothing={0.18} intensity={0.8} radius={0.78} />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      <Vignette offset={0.28} darkness={0.62} />
+      <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.16} />
+    </EffectComposer>
+  );
+}
+
+/* Golden motes drifting through the air — dust in the sun, fireflies at night. */
+function Motes({ small }: { small: boolean }) {
+  return (
+    <>
+      <Glow count={small ? 40 : 110} scale={[12, 7, 9]} position={[0, 3.2, 0]} size={2.4} speed={0.22} opacity={0.55} color="#ffd9a0" />
+      <Glow count={small ? 18 : 46} scale={[9, 1.4, 7]} position={[0, 0.7, 0]} size={3.6} speed={0.35} opacity={0.7} color="#ffbe6e" />
+    </>
+  );
+}
+
 export type MarvelTowersProps = { floor: number; tower: 0 | 1; focus: boolean; clock: SunClock; zoomNonce?: number; paused?: boolean; onBuilt?: () => void; onPickFloor?: (tower: 0 | 1, floor: number) => void };
 
 export function MarvelTowers({ floor, tower, focus, clock, zoomNonce = 0, paused = false, onBuilt, onPickFloor }: MarvelTowersProps) {
@@ -1175,7 +1206,7 @@ export function MarvelTowers({ floor, tower, focus, clock, zoomNonce = 0, paused
       <Canvas
         frameloop={active && !paused ? "always" : "never"}
         shadows
-        dpr={[1, small ? 1.25 : 1.6]}
+        dpr={[1, small ? 1.25 : 1.75]}
         camera={{ position: [8.6, 1.8, 11.2], fov: 40, far: 140 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
       >
@@ -1206,6 +1237,7 @@ export function MarvelTowers({ floor, tower, focus, clock, zoomNonce = 0, paused
             <SunPath sky={sky} clock={clock} />
             {focus ? <FloorMarker tower={tower} floor={floor} /> : null}
             <FloorPicker enabled={built && Boolean(onPickFloor)} onPick={(t, f) => onPickFloor?.(t, f)} />
+            <Motes small={small} />
             <ContactShadows position={[0, 0.01, 0]} opacity={0.45} scale={16} blur={2.4} far={8} resolution={256} color="#02060c" />
           </group>
           <Rig
@@ -1221,6 +1253,7 @@ export function MarvelTowers({ floor, tower, focus, clock, zoomNonce = 0, paused
             reduced={reduced}
           />
         </Suspense>
+        <Grade sky={sky} small={small} />
       </Canvas>
     </div>
   );

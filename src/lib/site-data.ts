@@ -26,6 +26,7 @@ export const navItems: Array<{ label: string; to: string }> = [
   { label: "Why Invest", to: "/invest" },
   { label: "Projects", to: "/projects" },
   { label: "Marvel", to: "/marvel" },
+  { label: "Mall 3D", to: "/mall" },
   { label: "Locations", to: "/market" },
   { label: "Partners", to: "/partners" },
   { label: "Contact", to: "/contact" },

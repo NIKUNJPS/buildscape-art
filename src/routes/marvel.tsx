@@ -384,68 +384,89 @@ function TowersExplorer() {
   };
   useEffect(() => () => window.clearTimeout(openTimer.current), []);
 
-  return (
-    <section id="explore-3d" className="marvel-explorer">
-      <div className="marvel-section-head">
-        <div>
-          <p className="eyebrow marvel-eyebrow">01 · The towers in 3D</p>
-          <h2 className="section-title">Two towers.<br /><span className="marvel-copper">Forty-three floors.</span></h2>
-        </div>
-        <p className="section-intro">Watch Marvel rise floor by floor at first light, then follow the sun across the site from sunrise to sunset — see how the shadows move and how the towers glow after dark. Hover the towers to scan the floors, then click any floor — the camera flies in and the floor opens with all ten homes. Pick one to walk around it in 3D.</p>
-      </div>
+  const stage = useRef<HTMLElement>(null);
+  const [isFull, setIsFull] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(true);
+  useEffect(() => {
+    const on = () => setIsFull(document.fullscreenElement === stage.current);
+    document.addEventListener("fullscreenchange", on);
+    if (window.matchMedia("(max-width: 900px)").matches) setPanelOpen(false);
+    return () => document.removeEventListener("fullscreenchange", on);
+  }, []);
+  const toggleFull = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void stage.current?.requestFullscreen?.().catch(() => {});
+  };
 
-      <div className="marvel-explorer-grid">
-        <div className="marvel-stage">
-          {mounted ? (
-            <Suspense fallback={<div className="marvel-stage-loading">Loading 3D model…</div>}>
-              <MarvelTowers floor={floor} tower={tower} focus={focus} clock={sunClock} zoomNonce={zoomNonce} paused={plateOpen} onBuilt={() => setBuilt(true)} onPickFloor={stepInside} />
-            </Suspense>
-          ) : (
-            <div className="marvel-stage-loading">Loading 3D model…</div>
-          )}
-          <div className="marvel-stage-hud">
+  return (
+    <section id="explore-3d" ref={stage} className={`mv-immersive${isFull ? " is-full" : ""}`}>
+      <div className="marvel-stage mv-immersive-stage">
+        {mounted ? (
+          <Suspense fallback={<div className="marvel-stage-loading">Loading 3D model…</div>}>
+            <MarvelTowers floor={floor} tower={tower} focus={focus} clock={sunClock} zoomNonce={zoomNonce} paused={plateOpen} onBuilt={() => setBuilt(true)} onPickFloor={stepInside} />
+          </Suspense>
+        ) : (
+          <div className="marvel-stage-loading">Loading 3D model…</div>
+        )}
+        <div className="mv-immersive-scrim" aria-hidden="true" />
+
+        <motion.div className="mv-immersive-copy" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}>
+          <p className="eyebrow marvel-eyebrow">01 · The towers in 3D</p>
+          <h2 className="mv-immersive-title">Two towers.<br /><span className="marvel-copper">Forty-three floors.</span></h2>
+          <p className="mv-immersive-intro">Watch Marvel rise at first light, then follow the sun from sunrise to sunset. Click any floor to fly in and walk its homes.</p>
+          <div className="marvel-stage-hud mv-immersive-hud">
             <span className={built ? "is-done" : ""}>{built ? "Structure complete · 43 floors" : "Rising floor by floor…"}</span>
             <span>{built ? <><MousePointerClick /> Click any floor to step inside</> : "Drag to orbit · Scroll to zoom"}</span>
           </div>
-          <SunStudyBar clock={sunClock} />
+        </motion.div>
+
+        <div className="mv-immersive-tools">
+          <button type="button" onClick={() => setPanelOpen((o) => !o)} aria-expanded={panelOpen} className={panelOpen ? "is-on" : ""}><Layers /> Floors</button>
+          <button type="button" onClick={toggleFull} aria-label={isFull ? "Exit full screen" : "Full screen"}><Expand /> {isFull ? "Exit" : "Full screen"}</button>
         </div>
 
-        <aside className="marvel-panel mv-tower-panel">
-          <div className="mv-tower-col">
-            <p className="marvel-panel-label">Select tower</p>
-            <div className="marvel-seg">
-              {(["Block A", "Block B"] as const).map((b, i) => (
-                <button key={b} type="button" className={tower === i ? "is-on" : ""} onClick={() => { setTower(i as 0 | 1); setFocus(true); }}>{b}</button>
-              ))}
-            </div>
-            <p className="marvel-panel-label">Select floor</p>
-            <div className="marvel-floor-readout">
-              <strong>{String(floor).padStart(2, "0")}</strong>
-              <div>
-                <span>{typical ? "Typical floor" : "Crown floor"}</span>
-                <small>≈ {Math.round(floor * marvel.floorHeightM)} m above ground level</small>
+        <SunStudyBar clock={sunClock} />
+
+        <AnimatePresence>
+          {panelOpen ? (
+            <motion.aside key="panel" className="marvel-panel mv-tower-panel mv-glass-panel" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 40 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+              <div className="mv-tower-col">
+                <p className="marvel-panel-label">Select tower</p>
+                <div className="marvel-seg">
+                  {(["Block A", "Block B"] as const).map((b, i) => (
+                    <button key={b} type="button" className={tower === i ? "is-on" : ""} onClick={() => { setTower(i as 0 | 1); setFocus(true); }}>{b}</button>
+                  ))}
+                </div>
+                <p className="marvel-panel-label">Select floor</p>
+                <div className="marvel-floor-readout">
+                  <strong>{String(floor).padStart(2, "0")}</strong>
+                  <div>
+                    <span>{typical ? "Typical floor" : "Crown floor"}</span>
+                    <small>≈ {Math.round(floor * marvel.floorHeightM)} m above ground level</small>
+                  </div>
+                </div>
+                <input className="marvel-range" type="range" min={1} max={marvel.floors} value={floor} onChange={(e) => { setFloor(Number(e.target.value)); setFocus(true); }} aria-label="Floor" />
+                <div className="marvel-range-scale"><span>1</span><span>22</span><span>43</span></div>
               </div>
-            </div>
-            <input className="marvel-range" type="range" min={1} max={marvel.floors} value={floor} onChange={(e) => { setFloor(Number(e.target.value)); setFocus(true); }} aria-label="Floor" />
-            <div className="marvel-range-scale"><span>1</span><span>22</span><span>43</span></div>
-          </div>
-          <div className="mv-tower-col">
-            <div className="marvel-panel-note">
-              {typical ? (
-                <p><b>10 homes on this floor</b> around a central lobby core — east and west facing 3 BHK layouts from 1,890 to 2,695 sq.ft.</p>
-              ) : (
-                <p><b>Crown floors 40 – 43.</b> Layouts for the top floors are shared on request — speak to the GAK desk.</p>
-              )}
-            </div>
-            <Button type="button" size="lg" className="marvel-btn mv-step-btn h-12 w-full rounded-none text-xs uppercase tracking-widest" onClick={() => stepInside(tower, floor)}>
-              Step inside floor {floor} <ArrowRight />
-            </Button>
-            <div className="marvel-panel-actions">
-              <a href="#floor-plans" className="text-link">All floor plans <Layers /></a>
-              {focus ? <button type="button" className="marvel-reset" onClick={() => setFocus(false)}>Full view</button> : null}
-            </div>
-          </div>
-        </aside>
+              <div className="mv-tower-col">
+                <div className="marvel-panel-note">
+                  {typical ? (
+                    <p><b>10 homes on this floor</b> around a central lobby core — east and west facing 3 BHK layouts from 1,890 to 2,695 sq.ft.</p>
+                  ) : (
+                    <p><b>Crown floors 40 – 43.</b> Layouts for the top floors are shared on request — speak to the GAK desk.</p>
+                  )}
+                </div>
+                <Button type="button" size="lg" className="marvel-btn mv-step-btn h-12 w-full rounded-none text-xs uppercase tracking-widest" onClick={() => stepInside(tower, floor)}>
+                  Step inside floor {floor} <ArrowRight />
+                </Button>
+                <div className="marvel-panel-actions">
+                  <a href="#floor-plans" className="text-link">All floor plans <Layers /></a>
+                  {focus ? <button type="button" className="marvel-reset" onClick={() => setFocus(false)}>Full view</button> : null}
+                </div>
+              </div>
+            </motion.aside>
+          ) : null}
+        </AnimatePresence>
       </div>
 
       {mounted
@@ -789,11 +810,20 @@ function MarvelPage() {
     <div className="marvel-page">
       <HeroCarousel />
 
+      <div className="mv-menu-bar">
+        <ProjectMenu />
+      </div>
+
+      <div className="mv-layout mv-layout--intro">
+        <div className="mv-main">
+          <Overview />
+        </div>
+      </div>
+
+      <TowersExplorer />
+
       <div className="mv-layout">
         <div className="mv-main">
-          <ProjectMenu />
-          <Overview />
-          <TowersExplorer />
           <FloorPlans onExpand={expand} />
           <MasterPlans onExpand={expand} />
           <Clubhouse onExpand={expand} />
